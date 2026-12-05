@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0esi866osybw"
-path="res://.godot/imported/AnimationObserver.png-eab8ea1d93b8b1754e6379e13ddf9a46.ctex"
+path="res://.godot/imported/AnimationObserver.png-efd80a6f592dcca550f93b942b815079.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://addons/RaeleUtils/src/Nodes/AnimationObserver.png"
-dest_files=["res://.godot/imported/AnimationObserver.png-eab8ea1d93b8b1754e6379e13ddf9a46.ctex"]
+source_file="res://addons/GodotUtils/src/Nodes/AnimationObserver.png"
+dest_files=["res://.godot/imported/AnimationObserver.png-efd80a6f592dcca550f93b942b815079.ctex"]
 
 [params]
 
@@ -26,6 +26,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

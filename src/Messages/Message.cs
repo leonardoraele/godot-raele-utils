@@ -6,15 +6,20 @@ using Raele.GodotUtils.Extensions;
 
 namespace Raele.GodotUtils.Messages;
 
-public partial class Message : GodotObject
+public abstract partial class Message : GodotObject
 {
 	//=================================================================================================================
 	// FIELDS
 	//=================================================================================================================
 
-	public readonly Guid MessageId = Guid.NewGuid();
-	// TODO Is this necessary?
-	// public readonly DateTimeOffset Timestamp = DateTimeOffset.UtcNow;
+	private static ulong NextMessageId = 0;
+
+	//=================================================================================================================
+	// FIELDS
+	//=================================================================================================================
+
+	public readonly ulong MessageId = Message.NextMessageId++;
+	public readonly DateTimeOffset Timestamp = DateTimeOffset.UtcNow;
 
 	//=================================================================================================================
 	// VIRTUALS

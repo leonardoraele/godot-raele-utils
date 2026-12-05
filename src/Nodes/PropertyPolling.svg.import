@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bswk7hm0rvun6"
-path="res://.godot/imported/PropertyPolling.svg-4af8c9a7174c9e6462463786143b92a7.ctex"
+path="res://.godot/imported/PropertyPolling.svg-98d1de3a225f9571bda6ba70b183fff9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://addons/RaeleUtils/src/Nodes/PropertyPolling.svg"
-dest_files=["res://.godot/imported/PropertyPolling.svg-4af8c9a7174c9e6462463786143b92a7.ctex"]
+source_file="res://addons/GodotUtils/src/Nodes/PropertyPolling.svg"
+dest_files=["res://.godot/imported/PropertyPolling.svg-98d1de3a225f9571bda6ba70b183fff9.ctex"]
 
 [params]
 
@@ -26,6 +26,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

@@ -1,7 +1,7 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
+using System.Runtime.CompilerServices;
+using System.Threading;
 using Godot;
 using Raele.GodotUtils.Extensions;
 
@@ -36,6 +36,7 @@ public partial class MessageBus : Node
 	// TODO Create a way to enable/disable debug logging without having to recompile the project
 	public bool DebugEnabled = true;
 	// private readonly PresentationEventsState _PresentationEvents = new();
+	private Dictionary<string, ChannelBroker<Event>> EventChannels = [];
 
 	//==================================================================================================================
 		#endregion
@@ -51,10 +52,9 @@ public partial class MessageBus : Node
 		#region EVENTS & SIGNALS
 	//==================================================================================================================
 
-	[Signal] public delegate void MessagePublishedEventHandler(Message message);
-
-	[Signal] public delegate void BeforeCommandPublishedEventHandler(Command commnad);
-	[Signal] public delegate void CommandPublishedEventHandler(Command commnad);
+	// [Signal] public delegate void MessagePublishedEventHandler(Message message);
+	// [Signal] public delegate void BeforeCommandPublishedEventHandler(Command commnad);
+	// [Signal] public delegate void CommandPublishedEventHandler(Command commnad);
 
 	// [Signal] public delegate void PresentationSequenceStartedEventHandler();
 	// [Signal] public delegate void PresentationEventStartedEventHandler(AsyncEvent @event);
@@ -102,12 +102,10 @@ public partial class MessageBus : Node
 		#region OVERRIDES & VIRTUALS
 	//==================================================================================================================
 
-	public override void _Ready()
-	{
-		base._Ready();
-		if (this.DebugEnabled)
-			this.MessagePublished += message => this.DebugLog($"⚡ {message}", message.MessageId);
-	}
+	// public override void _Ready()
+	// {
+	// 	base._Ready();
+	// }
 
 	//==================================================================================================================
 		#endregion
@@ -115,38 +113,60 @@ public partial class MessageBus : Node
 		#region METHODS
 	//==================================================================================================================
 
-	public async IAsyncEnumerable<Message> GetMessageStream(GodotCancellationToken token)
+	public async IAsyncEnumerable<TEvent> GetEvents<TEvent>(
+		[EnumeratorCancellation] CancellationToken token
+	) where TEvent : Event
 	{
-		while(true)
-		{
-			Variant[] args;
-			try
-				{ args = await this.ToSignal(this, SignalName.MessagePublished).ToTask(token); }
-			catch (TaskCanceledException)
-				{ break; }
-			Message message = (Message) args[0].AsGodotObject();
-			yield return message;
-		}
+		await foreach (TEvent @event in this.GetEvents(typeof(TEvent).Name, token).OfType<TEvent>())
+			yield return @event;
+	}
+
+	public async IAsyncEnumerable<Event> GetEvents(
+		string eventName,
+		[EnumeratorCancellation] CancellationToken token
+	)
+	{
+		ChannelBroker<Event> broker = this.GetOrCreateEventBroker(eventName);
+		await foreach (Event @event in broker.Fork(token).ReadAllAsync())
+			yield return @event;
+		if (broker.ForkCount == 0)
+			this.EventChannels.Remove(eventName);
+	}
+
+	public void DispatchEvent(Event @event)
+	{
+		if (this.DebugEnabled)
+			this.DebugLog($"[{nameof(MessageBus)}] Event dispatched: {@event.Name}");
+		this.GetOrCreateEventBroker(@event.Name).Write(@event);
+	}
+
+	private ChannelBroker<Event> GetOrCreateEventBroker(string eventName)
+	{
+		if (!this.EventChannels.TryGetValue(eventName, out ChannelBroker<Event>? broker))
+			this.EventChannels[eventName] = broker = new();
+		return broker;
 	}
 
 	public void Dispatch(Message message)
 	{
-		this.CallDeferred(GodotObject.MethodName.EmitSignal, SignalName.MessagePublished, message);
-		if (message is Command command)
-			this.DispatchCommand(command);
+		if (this.DebugEnabled)
+			this.DebugLog($"[{nameof(MessageBus)}] Dispatching message: {message}");
+		// this.CallDeferred(GodotObject.MethodName.EmitSignal, SignalName.MessagePublished, message);
 	}
 
-	private void DispatchCommand(Command command)
+	public void DispatchCommand(Command command)
 	{
-		Callable.From(_DispatchCommand).CallDeferred();
-		void _DispatchCommand()
-		{
-			this.CallSafe(GodotObject.MethodName.EmitSignal, [SignalName.BeforeCommandPublished, command]);
-			if (command.Cancelled)
-				return;
-			this.CallDeferred(GodotObject.MethodName.EmitSignal, SignalName.CommandPublished, command);
-			command.Execute();
-		}
+		if (this.DebugEnabled)
+			this.DebugLog($"[{nameof(MessageBus)}] Dispatching command: {command}");
+	// 	Callable.From(_DispatchCommand).CallDeferred();
+	// 	void _DispatchCommand()
+	// 	{
+	// 		this.CallSafe(GodotObject.MethodName.EmitSignal, [SignalName.BeforeCommandPublished, command]);
+	// 		if (command.Cancelled)
+	// 			return;
+	// 		this.CallDeferred(GodotObject.MethodName.EmitSignal, SignalName.CommandPublished, command);
+	// 		command.Execute();
+	// 	}
 	}
 
 	// private void DispatchPresentationEvent(AsyncEvent @event)

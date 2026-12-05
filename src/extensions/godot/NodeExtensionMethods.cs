@@ -55,5 +55,31 @@ public static class ExtensionMethods
 					yield return descendant;
 			}
 		}
+
+		public void RemoveAndQueueChildrenFree()
+		{
+			foreach (Node child in self.GetChildren())
+			{
+				self.RemoveChild(child);
+				child.QueueFree();
+			}
+		}
+
+		public void QueueChildrenFree()
+		{
+			foreach (Node child in self.GetChildren())
+				child.QueueFree();
+		}
+
+		public void AddChildren(params Node[] children)
+		{
+			foreach (var child in children)
+				self.AddChild(child);
+		}
+
+		public void RemoveSelfFromParent()
+		{
+			self.GetParent()?.RemoveChild(self);
+		}
 	}
 }

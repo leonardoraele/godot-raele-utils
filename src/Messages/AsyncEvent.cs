@@ -46,33 +46,46 @@ public partial class AsyncEvent : Event
 	/// Adds a task that represents the work being done by one of this event's handlers. This should be called by an
 	/// event handler so that the emitter can wait for the event handling completion.
 	/// </summary>
-	public void AddTask(Task task)
-		=> this.Completed = this.Completed.ContinueWith(_ => task).Unwrap();
+	public void AddParallel(Task task)
+		=> this.Completed = Task.WhenAll(this.Completed, task);
 
-	public void AddTask(Func<Task> task)
-		=> this.AddTask(task());
+	public void AddParallel(Func<Task> task)
+	{
+		TaskCompletionSource tcs = new();
+		this.AddParallel(tcs.Task);
+		Callable.From(async () =>
+		{
+			try
+			{
+				await task();
+				tcs.SetResult();
+			}
+			catch(Exception e)
+				{ tcs.SetException(e); }
+		}).CallDeferred();
+	}
 
 	/// <summary>
 	/// Adds a tween as a task representing a handler's work.
 	/// </summary>
-	public void AddTween(Tween tween)
-		=> this.AddTask(tween.ToSignal(tween, Tween.SignalName.Finished).ToTask());
+	public void AddTweenParallel(Tween tween)
+		=> this.AddParallel(tween.ToSignal(tween, Tween.SignalName.Finished).ToTask());
 
 	/// <summary>
 	/// Adds a sequential task that starts only after all previously registered tasks have completed. This is useful for
 	/// chaining multiple steps of presentation that must occur in sequence.
 	/// </summary>
-	public void AddTaskLate(Func<Task> task)
-		=> this.AddTask(this.Completed.ContinueWith(_ => task()).Unwrap());
+	public void AddSequential(Func<Task> task)
+		=> this.AddParallel(this.Completed.ContinueWith(_ => task()).Unwrap());
 
 	/// <summary>
 	/// Adds a tween as a late task representing a handler's presentation of this event. The tween starts only after
 	/// all previously registered tasks have completed, and the task completes when the tween finishes.
 	/// </summary>
-	public void AddTweenLate(Tween tween)
+	public void AddTweenSequential(Tween tween)
 	{
 		tween.Stop();
-		this.AddTaskLate(() =>
+		this.AddSequential(() =>
 		{
 			tween.Play();
 			return tween.ToSignal(tween, Tween.SignalName.Finished).ToTask();

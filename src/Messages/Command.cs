@@ -35,7 +35,7 @@ public abstract partial class Command : Message
 			.AppendIf(this.Cancelled, new KeyValuePair<Variant, Variant>(nameof(this.Cancelled), this.Cancelled));
 
 	protected override void _Publish()
-		=> MessageBus.Singleton.Dispatch(this);
+		=> MessageBus.Singleton.DispatchCommand(this);
 
 	protected virtual void _Execute() {}
 
