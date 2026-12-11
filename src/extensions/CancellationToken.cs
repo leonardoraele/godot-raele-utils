@@ -10,7 +10,11 @@ public static class CancellationTokenExtensions
 		public static CancellationToken WhenTreeExiting(Node node)
 		{
 			CancellationTokenSource canceller = new();
-			node.TreeExiting += canceller.Cancel;
+			node.Connect(
+				Node.SignalName.TreeExiting,
+				Callable.From(canceller.Cancel),
+				(uint) GodotObject.ConnectFlags.OneShot
+			);
 			return canceller.Token;
 		}
 	}
