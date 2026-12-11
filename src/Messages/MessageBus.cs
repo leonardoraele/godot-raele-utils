@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -113,15 +114,23 @@ public partial class MessageBus : Node
 		#region METHODS
 	//==================================================================================================================
 
-	public async IAsyncEnumerable<TEvent> GetEvents<TEvent>(
+	public void AddEventListener<TEvent>(Action<TEvent> listener, CancellationToken token)
+		where TEvent : Event
+	{
+		_ = this.Subscribe<TEvent>(token).ForEach(listener);
+	}
+
+	public async IAsyncEnumerable<TEvent> Subscribe<TEvent>(
 		[EnumeratorCancellation] CancellationToken token
 	) where TEvent : Event
 	{
-		await foreach (TEvent @event in this.GetEvents(typeof(TEvent).Name, token).OfType<TEvent>())
+		string eventName = typeof(TEvent).FullName
+			?? throw new Exception("Failed to subscribe to events channel. Cause: Failed to intuit event name from event type; type.FullName is null. Type: " + typeof(TEvent));
+		await foreach (TEvent @event in this.Subscribe(eventName, token).OfType<TEvent>())
 			yield return @event;
 	}
 
-	public async IAsyncEnumerable<Event> GetEvents(
+	public async IAsyncEnumerable<Event> Subscribe(
 		string eventName,
 		[EnumeratorCancellation] CancellationToken token
 	)
@@ -133,7 +142,7 @@ public partial class MessageBus : Node
 			this.EventChannels.Remove(eventName);
 	}
 
-	public void DispatchEvent(Event @event)
+	public void PublishEvent(Event @event)
 	{
 		if (this.DebugEnabled)
 			this.DebugLog($"[{nameof(MessageBus)}] Event dispatched: {@event.Name}");

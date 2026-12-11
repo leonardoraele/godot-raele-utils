@@ -5,8 +5,8 @@ namespace Raele.GodotUtils.Messages;
 /// </summary>
 public abstract partial class Event : Message
 {
-	public virtual string Name => field ??= this.GetType().Name;
+	public virtual string Name => field ??= this.GetType().FullName ?? this.GetType().Name;
 
 	protected override void _Publish()
-		=> MessageBus.Singleton.DispatchEvent(this);
+		=> MessageBus.Singleton.PublishEvent(this);
 }

@@ -11,14 +11,14 @@ public static class LoggingExtensions
 	{
 		// TODO Use GD.Print instead when `OS.IsDebugBuild() == false`
 		public void DebugLog(string message, params object[] details)
-			=> GD.PrintRich([
+			=> Callable.From(() => GD.PrintRich([
 				$"[bgcolor={GetNextColorCode()}]",
 				message,
 				$"[color=dim_gray]",
 				..details.Select(@object => $"\n ├ {@object}"),
 				$"\n └ {GetFrameString()} {GetTimeString()} @ {self.GetIdentityString()}"
 				// $"\n\t[hint={detailsObj.ToString().ToJsonString()}]{message}[/hint]"
-			]);
+			])).CallDeferred();
 
 		private string GetIdentityString()
 			=> self is Node node ? $"\"{node.GetPath()}\""

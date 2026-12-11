@@ -11,7 +11,7 @@ public partial class GodotCancellationToken : GodotObject
 	public static GodotCancellationToken Cancelled => field ??= new() { BackingToken = new CancellationToken(true) };
 	public static GodotCancellationToken From(CancellationToken token)
 		=> new() { BackingToken = token };
-	public static GodotCancellationToken WhenNodeExitingTree(Node treeNode)
+	public static GodotCancellationToken WhenExit(Node treeNode)
 	{
 		GodotCancellationController controller = new GodotCancellationController();
 		treeNode.Connect(Node.SignalName.TreeExiting, Callable.From(controller.Cancel), (uint) ConnectFlags.OneShot);

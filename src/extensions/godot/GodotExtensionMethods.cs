@@ -13,19 +13,7 @@ public static class GodotExtensionMethods
 		public static SceneTree GetSceneTree() => (SceneTree) Engine.GetMainLoop();
 	}
 
-	extension (PackedScene self)
-	{
-		public T InstantiateWithArgs<T>(params Variant[] args) where T : Node
-		{
-			T node = self.Instantiate<T>();
-			if (!node.HasMethod("_Instantiated"))
-				throw new InvalidOperationException("Failed to instantiate node with _Instantiated() method.");
-			node.Call("_Instantiated", args);
-			return node;
-		}
-	}
-
-	extension (SignalAwaiter self)
+	extension(SignalAwaiter self)
 	{
 		public async Task<Variant[]> ToTask()
 			=> await self;
