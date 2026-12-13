@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
+using System.Threading.Tasks;
 using Godot;
 
 namespace Raele.GodotUtils.Extensions;
@@ -28,6 +30,9 @@ public static class GodotObjectExtensionMethods
 	{
 		public bool IsInstanceValid() => GodotObject.IsInstanceValid(self);
 
+		public Signal WhenSignalEmitted(StringName signalName)
+			=> new Signal(self, signalName);
+
 		public Variant GetMetaOrDefault(StringName name, Variant defaultValue = new())
 			=> self.HasMeta(name)
 				? self.GetMeta(name)
@@ -42,6 +47,31 @@ public static class GodotObjectExtensionMethods
 			=> self.HasMeta(name)
 				? self.GetMeta(name).As<T>()
 				: defaultValue;
+
+		public bool TryGetMeta(StringName name, out Variant value)
+		{
+			if (self.HasMeta(name))
+			{
+				value = self.GetMeta(name);
+				return true;
+			}
+			value = default;
+			return false;
+		}
+
+		public bool TryGetMeta<[MustBeVariant] T>(StringName name, [MaybeNullWhen(false)] out T value)
+		{
+			if (self.HasMeta(name))
+			{
+				value = self.GetMeta(name).As<T>();
+				return true;
+			}
+			value = default;
+			return false;
+		}
+
+		public Dictionary<string, Variant> GetMetaAsDictionary()
+			=> self.GetMetaList().ToDictionary(meta => meta.ToString(), meta => self.GetMeta(meta));
 
 		/// <summary>
 		/// Disconnects a signal from a callable if it is currently connected.
@@ -192,9 +222,6 @@ public static class GodotObjectExtensionMethods
 				}));
 			self.Call(methodName, args);
 		}
-
-		public Dictionary<string, Variant> GetMetaAsDictionary()
-			=> self.GetMetaList().ToDictionary(meta => meta.ToString(), meta => self.GetMeta(meta));
 	}
 
 	extension <T>(T self) where T : GodotObject

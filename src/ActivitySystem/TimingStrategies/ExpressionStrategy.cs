@@ -63,7 +63,7 @@ public partial class ExpressionStrategy : TimingStrategy
 		switch (property.ToString())
 		{
 			case nameof(Context):
-				this.Context = value.AsGodotObject<Node>();
+				this.Context = value.AsGodotObjectOrNull<Node>();
 				return true;
 			case nameof(Param):
 				this.Param = value;

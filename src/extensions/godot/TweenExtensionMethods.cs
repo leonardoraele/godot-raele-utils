@@ -6,73 +6,76 @@ namespace Raele.GodotUtils.Extensions;
 
 public static class TweenExtensionMethods
 {
+	public const double DEFAULT_TWEEN_DURATION_SEC = 0.2;
+
 	extension(Tween self)
 	{
-		public Tween AddCallbackTweener(Action callback)
+		public Tween AddDelay(TimeSpan delay)
 		{
-			self.TweenCallback(Callable.From(callback));
+			self.TweenInterval(delay.TotalSeconds);
 			return self;
 		}
-		public Tween AddCallbackTweener(Callable callback)
+
+		public Tween AddDelay(Task task, TimeSpan? timeout = null)
 		{
-			self.TweenCallback(callback);
+			AwaitTweener tweener = self.TweenAwait(task.ToSignal());
+			if (timeout.HasValue) tweener.SetTimeout(timeout.Value.TotalSeconds);
 			return self;
 		}
-		public Tween AddCallbackTweener(Callable callback, Action<CallbackTweener> builder)
+
+		public Tween AddCallback(Action callback, TimeSpan? delay = null)
 		{
-			builder(self.TweenCallback(callback));
+			CallbackTweener tweener = self.TweenCallback(Callable.From(callback));
+			if (delay.HasValue) tweener.SetDelay(delay.Value.TotalSeconds);
 			return self;
 		}
-		public Tween AddIntervalTweener(double time)
-		{
-			self.TweenInterval(time);
-			return self;
-		}
-		public Tween AddIntervalTweener(double time, Action<IntervalTweener> builder)
-		{
-			builder(self.TweenInterval(time));
-			return self;
-		}
-		public Tween AddMethodTweener(Callable method, Variant from, Variant to, double duration)
-		{
-			self.TweenMethod(method, from, to, duration);
-			return self;
-		}
-		public Tween AddMethodTweener(
-			Callable method,
+
+		public Tween AddCallbackTweener(
+			Action callback,
 			Variant from,
 			Variant to,
-			double duration,
-			Action<MethodTweener> builder
+			TimeSpan? duration = null,
+			TimeSpan? delay = null,
+			Tween.EaseType? ease = null,
+			Tween.TransitionType? trans = null
 		)
 		{
-			builder(self.TweenMethod(method, from, to, duration));
+			double durationSec = duration?.TotalSeconds ?? DEFAULT_TWEEN_DURATION_SEC;
+			MethodTweener tweener = self.TweenMethod(Callable.From(callback), from, to, durationSec);
+			if (delay.HasValue) tweener.SetDelay(delay.Value.TotalSeconds);
+			if (ease.HasValue) tweener.SetEase(ease.Value);
+			if (trans.HasValue) tweener.SetTrans(trans.Value);
 			return self;
 		}
-		public Tween AddPropertyTweener(GodotObject @object, NodePath property, Variant finalVal, double duration)
-		{
-			self.TweenProperty(@object, property, finalVal, duration);
-			return self;
-		}
-		public Tween AddPropertyTweener(
+
+		public Tween AddPropertyTweener<[MustBeVariant] T>(
 			GodotObject @object,
 			NodePath property,
-			Variant finalVal,
-			double duration,
-			Action<PropertyTweener> builder
+			T finalVal,
+			TimeSpan? duration = null,
+			bool relative = false,
+			T? from = default,
+			Func<double, double>? interp = null,
+			TimeSpan? delay = null,
+			Tween.EaseType? ease = null,
+			Tween.TransitionType? trans = null
 		)
 		{
-			builder(self.TweenProperty(@object, property, finalVal, duration));
+			double durationSec = duration?.TotalSeconds ?? DEFAULT_TWEEN_DURATION_SEC;
+			PropertyTweener tweener = self.TweenProperty(@object, property, finalVal, durationSec);
+			if (relative) tweener.AsRelative();
+			if (from.HasValue) tweener.From(from.Value);
+			if (interp != null) tweener.SetCustomInterpolator(Callable.From((double d) => interp(d)));
+			if (delay.HasValue) tweener.SetDelay(delay.Value.TotalSeconds);
+			if (ease.HasValue) tweener.SetEase(ease.Value);
+			if (trans.HasValue) tweener.SetTrans(trans.Value);
 			return self;
 		}
-		public Tween AddSubtweenTweener(Tween subtween)
+
+		public Tween AddSubtweenTweener(Tween subtween, TimeSpan? delay = null)
 		{
-			self.TweenSubtween(subtween);
-			return self;
-		}
-		public Tween AddSubtweenTweener(Tween subtween, Action<SubtweenTweener> builder)
-		{
-			builder(self.TweenSubtween(subtween));
+			SubtweenTweener tweener = self.TweenSubtween(subtween);
+			if (delay.HasValue) tweener.SetDelay(delay.Value.TotalSeconds);
 			return self;
 		}
 	}

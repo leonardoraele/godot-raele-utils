@@ -10,7 +10,10 @@ public static class VariantExtensionMethods
 	{
 		public static Variant NULL => new Variant();
 
-		public T? AsGodotObject<T>() where T : GodotObject
+		public T AsGodotObject<T>() where T : GodotObject
+			=> (T) self.AsGodotObject();
+
+		public T? AsGodotObjectOrNull<T>() where T : GodotObject
 			=> self.AsGodotObject() as T;
 
 		public string ToJsonString(string indent = "", bool sortKeys = true, bool fullPrecision = false)
