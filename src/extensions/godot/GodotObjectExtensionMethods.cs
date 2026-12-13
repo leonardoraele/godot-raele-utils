@@ -172,14 +172,14 @@ public static class GodotObjectExtensionMethods
 				: Engine.GetSceneTree().CreateTween();
 			tween.SetIgnoreTimeScale(ignoreTimeScale)
 				.SetProcessMode(ignoreTimeScale ? Tween.TweenProcessMode.Physics : Tween.TweenProcessMode.Idle)
-				.AddIntervalTweener(delaySeconds)
-				.AddCallbackTweener(Callable.From(() =>
+				.AddDelay(delaySeconds)
+				.AddCallback(() =>
 				{
 					tween.Kill();
 					tweens.Remove(methodName);
 					if (self.IsInstanceValid())
 						self.Call(methodName, args);
-				}));
+				});
 		}
 
 		public void CallThrottledRealTime(TimeSpan delay, StringName methodName, params Variant[] args)
@@ -214,12 +214,12 @@ public static class GodotObjectExtensionMethods
 				: Engine.GetSceneTree().CreateTween();
 			tween.SetIgnoreTimeScale(ignoreTimeScale)
 				.SetProcessMode(ignoreTimeScale ? Tween.TweenProcessMode.Physics : Tween.TweenProcessMode.Idle)
-				.AddIntervalTweener(delaySeconds)
-				.AddCallbackTweener(Callable.From(() =>
+				.AddDelay(delaySeconds)
+				.AddCallback(() =>
 				{
 					tween.Kill();
 					tweens.Remove(methodName);
-				}));
+				});
 			self.Call(methodName, args);
 		}
 	}

@@ -15,6 +15,11 @@ public static class TweenExtensionMethods
 			self.TweenInterval(delay.TotalSeconds);
 			return self;
 		}
+		public Tween AddDelay(double seconds)
+		{
+			self.TweenInterval(seconds);
+			return self;
+		}
 
 		public Tween AddDelay(Task task, TimeSpan? timeout = null)
 		{
@@ -62,9 +67,9 @@ public static class TweenExtensionMethods
 		)
 		{
 			double durationSec = duration?.TotalSeconds ?? DEFAULT_TWEEN_DURATION_SEC;
-			PropertyTweener tweener = self.TweenProperty(@object, property, finalVal, durationSec);
+			PropertyTweener tweener = self.TweenProperty(@object, property, Variant.From(finalVal), durationSec);
 			if (relative) tweener.AsRelative();
-			if (from.HasValue) tweener.From(from.Value);
+			if (from != null) tweener.From(Variant.From(from));
 			if (interp != null) tweener.SetCustomInterpolator(Callable.From((double d) => interp(d)));
 			if (delay.HasValue) tweener.SetDelay(delay.Value.TotalSeconds);
 			if (ease.HasValue) tweener.SetEase(ease.Value);
@@ -72,10 +77,10 @@ public static class TweenExtensionMethods
 			return self;
 		}
 
-		public Tween AddSubtweenTweener(Tween subtween, TimeSpan? delay = null)
+		public Tween AddSubtweenTweener(Tween subtween/*, TimeSpan? delay = null*/)
 		{
-			SubtweenTweener tweener = self.TweenSubtween(subtween);
-			if (delay.HasValue) tweener.SetDelay(delay.Value.TotalSeconds);
+			/*SubtweenTweener tweener =*/ self.TweenSubtween(subtween);
+			// if (delay.HasValue) tweener.SetDelay(delay.Value.TotalSeconds);
 			return self;
 		}
 	}

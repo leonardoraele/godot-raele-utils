@@ -5,6 +5,9 @@ using Godot;
 
 namespace Raele.GodotUtils;
 
+/// <summary>
+/// A wrapper around a Task that integrates with Godot's signal system.
+/// </summary>
 public partial class GodotTask : GodotObject, IAwaiter, INotifyCompletion, IAwaitable
 {
 	public readonly Task Task;
