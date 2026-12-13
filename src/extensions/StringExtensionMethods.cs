@@ -12,30 +12,30 @@ public static class StringExtensionMethods
 		/// </summary>
 		public bool IsWhiteSpace() => string.IsNullOrWhiteSpace(str);
 
-		/// <summary>
-		/// Trims the specified prefix from the start of the string.
-		/// </summary>
-		/// <param name="prefix">The prefix to remove.</param>
-		/// <returns>The string with the prefix removed.</returns>
-		public string TrimStart(string prefix)
-		{
-			string current = str;
-			while (current.StartsWith(prefix, StringComparison.Ordinal))
-				current = current.Substring(prefix.Length);
-			return current;
-		}
-		/// <summary>
-		/// Trims the specified suffix from the end of the string.
-		/// </summary>
-		/// <param name="suffix">The suffix to remove.</param>
-		/// <returns>The string with the suffix removed.</returns>
-		public string TrimEnd(string suffix)
-		{
-			string current = str;
-			while (current.EndsWith(suffix, StringComparison.Ordinal))
-				current = current.Substring(0, current.Length - suffix.Length);
-			return current;
-		}
+		// /// <summary>
+		// /// Trims the specified prefix from the start of the string.
+		// /// </summary>
+		// /// <param name="prefix">The prefix to remove.</param>
+		// /// <returns>The string with the prefix removed.</returns>
+		// public string TrimPrefix(string prefix)
+		// {
+		// 	string current = str;
+		// 	while (current.StartsWith(prefix, StringComparison.Ordinal))
+		// 		current = current.Substring(prefix.Length);
+		// 	return current;
+		// }
+		// /// <summary>
+		// /// Trims the specified suffix from the end of the string.
+		// /// </summary>
+		// /// <param name="suffix">The suffix to remove.</param>
+		// /// <returns>The string with the suffix removed.</returns>
+		// public string TrimSuffix(string suffix)
+		// {
+		// 	string current = str;
+		// 	while (current.EndsWith(suffix, StringComparison.Ordinal))
+		// 		current = current.Substring(0, current.Length - suffix.Length);
+		// 	return current;
+		// }
 
 		public string BBCBold() => $"[b]{str}[/b]";
 		public string BBCItalic() => $"[i]{str}[/i]";

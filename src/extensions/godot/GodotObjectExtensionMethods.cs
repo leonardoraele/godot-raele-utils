@@ -15,6 +15,15 @@ public static class GodotObjectExtensionMethods
 	private static ConditionalWeakTable<GodotObject, Dictionary<string, Tween>> DebouncedCallsTable = new();
 	private static ConditionalWeakTable<GodotObject, Dictionary<string, Tween>> ThrottledCallsTable = new();
 
+	extension(GodotObject)
+	{
+		public static T InstanceFromId<T>(ulong id) where T : GodotObject
+			=> GodotObject.InstanceFromIdOrDefault<T>(id)
+				?? throw new NullReferenceException($"Failed to find godot object by id. Type: {typeof(T)}. ID: {id}");
+		public static T? InstanceFromIdOrDefault<T>(ulong id) where T : GodotObject
+			=> GodotObject.InstanceFromId(id) as T;
+	}
+
 	extension(GodotObject self)
 	{
 		public bool IsInstanceValid() => GodotObject.IsInstanceValid(self);

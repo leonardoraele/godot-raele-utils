@@ -43,33 +43,29 @@ public partial class AsyncEvent : Event
 	//==================================================================================================================
 
 	/// <summary>
+	/// Adds a tween as a task representing a handler's work.
+	/// </summary>
+	public void AddTweenParallel(Tween tween)
+		=> this.AddParallel(tween.ToSignal(tween, Tween.SignalName.Finished).ToTask());
+
+	/// <summary>
+	/// Adds a task that represents a handler's work. The task is executed in parallel with other tasks already
+	/// registered.
+	/// </summary>
+	public void AddParallel(Func<Task> task)
+	{
+		TaskCompletionSource tcs = new();
+		this.AddParallel(tcs.Task);
+		Callable.From(() => task().OnSucceeded(tcs.SetResult).OnFaulted(tcs.SetException).OnCanceled(tcs.SetCanceled))
+			.CallDeferred();
+	}
+
+	/// <summary>
 	/// Adds a task that represents the work being done by one of this event's handlers. This should be called by an
 	/// event handler so that the emitter can wait for the event handling completion.
 	/// </summary>
 	public void AddParallel(Task task)
 		=> this.Completed = Task.WhenAll(this.Completed, task);
-
-	public void AddParallel(Func<Task> task)
-	{
-		TaskCompletionSource tcs = new();
-		this.AddParallel(tcs.Task);
-		Callable.From(async () =>
-		{
-			try
-			{
-				await task();
-				tcs.SetResult();
-			}
-			catch(Exception e)
-				{ tcs.SetException(e); }
-		}).CallDeferred();
-	}
-
-	/// <summary>
-	/// Adds a tween as a task representing a handler's work.
-	/// </summary>
-	public void AddTweenParallel(Tween tween)
-		=> this.AddParallel(tween.ToSignal(tween, Tween.SignalName.Finished).ToTask());
 
 	/// <summary>
 	/// Adds a sequential task that starts only after all previously registered tasks have completed. This is useful for
