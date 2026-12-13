@@ -56,7 +56,9 @@ public partial class AsyncEvent : Event
 	{
 		TaskCompletionSource tcs = new();
 		this.AddParallel(tcs.Task);
-		Callable.From(() => task().OnSucceeded(tcs.SetResult).OnFaulted(tcs.SetException).OnCanceled(tcs.SetCanceled))
+		Callable.From(() => {
+				_ = task().OnSucceeded(tcs.SetResult).OnFaulted(tcs.SetException).OnCanceled(tcs.SetCanceled);
+			})
 			.CallDeferred();
 	}
 
