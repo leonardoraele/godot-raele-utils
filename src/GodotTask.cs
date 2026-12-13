@@ -2,17 +2,22 @@ using System;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Godot;
+using Raele.GodotUtils.Extensions;
 
 namespace Raele.GodotUtils;
 
 /// <summary>
 /// A wrapper around a Task that integrates with Godot's signal system.
 /// </summary>
-public partial class GodotTask : GodotObject, IAwaiter, INotifyCompletion, IAwaitable
+public partial class GodotTask : GodotObject, IAwaiter<Variant>, INotifyCompletion, IAwaitable<Variant>
 {
-	public readonly Task Task;
+	public readonly Task<Variant> Task;
 
 	public GodotTask(Task task)
+		: this(task.OnSucceeded(() => Variant.NULL))
+	{}
+
+	public GodotTask(Task<Variant> task)
 	{
 		this.Task = task.ContinueWith(task =>
 		{
@@ -21,7 +26,7 @@ public partial class GodotTask : GodotObject, IAwaiter, INotifyCompletion, IAwai
 			{
 				case TaskStatus.RanToCompletion:
 					this.EmitSignal(SignalName.Succeeded);
-					break;
+					return task.Result;
 				case TaskStatus.Canceled:
 					this.EmitSignal(SignalName.Canceled);
 					break;
@@ -29,6 +34,7 @@ public partial class GodotTask : GodotObject, IAwaiter, INotifyCompletion, IAwai
 					this.EmitSignal(SignalName.Faulted);
 					break;
 			}
+			return Variant.NULL;
 		});
 	}
 
@@ -39,14 +45,15 @@ public partial class GodotTask : GodotObject, IAwaiter, INotifyCompletion, IAwai
 
 	public bool IsCompleted => this.Task.IsCompleted;
 
-	public IAwaiter GetAwaiter()
+	public IAwaiter<Variant> GetAwaiter()
 	{
 		return this;
 	}
 
-	public void GetResult()
+	public Variant GetResult()
 	{
 		this.Task.GetAwaiter().GetResult();
+		return Variant.NULL;
 	}
 
 	public void OnCompleted(Action continuation)
