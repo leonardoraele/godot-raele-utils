@@ -81,5 +81,11 @@ public static class ExtensionMethods
 		{
 			self.GetParent()?.RemoveChild(self);
 		}
+
+		public void RemoveSelfFromParentAndQueueFree()
+		{
+			self.GetParent()?.RemoveChild(self);
+			self.QueueFree();
+		}
 	}
 }
