@@ -24,6 +24,13 @@ public static class GodotObjectExtensionMethods
 				?? throw new NullReferenceException($"Failed to find godot object by id. Type: {typeof(T)}. ID: {id}");
 		public static T? InstanceFromIdOrDefault<T>(ulong id) where T : GodotObject
 			=> GodotObject.InstanceFromId(id) as T;
+
+		public static Task WhenIdle()
+		{
+			TaskCompletionSource tcs = new TaskCompletionSource();
+			Callable.From(tcs.SetResult).CallDeferred();
+			return tcs.Task;
+		}
 	}
 
 	extension(GodotObject self)

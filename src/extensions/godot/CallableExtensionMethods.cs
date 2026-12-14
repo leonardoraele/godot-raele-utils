@@ -1,5 +1,4 @@
 using System;
-using System.Threading.Tasks;
 using Godot;
 
 namespace Raele.GodotUtils.Extensions;
@@ -9,8 +8,6 @@ public static class CallableExtensionMethods
 	extension(Callable)
 	{
 		public static Callable NOOP => Callable.From(() => { });
-
-		public static Callable FromAsync(Func<Task> action) => Callable.From(() => action().ToGodotTask());
 	}
 	extension(Delegate self)
 	{
