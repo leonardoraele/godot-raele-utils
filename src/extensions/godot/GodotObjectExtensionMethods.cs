@@ -30,7 +30,7 @@ public static class GodotObjectExtensionMethods
 	{
 		public bool IsInstanceValid() => GodotObject.IsInstanceValid(self);
 
-		public Signal WhenSignalEmitted(StringName signalName)
+		public Signal GetSignal(StringName signalName)
 			=> new Signal(self, signalName);
 
 		public Variant GetMetaOrDefault(StringName name, Variant defaultValue = new())

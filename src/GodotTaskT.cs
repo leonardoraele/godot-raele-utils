@@ -12,10 +12,10 @@ public partial class GodotTask<[MustBeVariant] T> : GodotTask, IAwaiter<T>, INot
 	public GodotTask(Task<T> task)
 		: base(task)
 	{
-		this.Task = task;
-		_ = task.OnSucceeded(result =>
+		this.Task = task.OnSucceeded(result =>
 		{
 			this.EmitSignal(SignalName.SucceededWithResult, Variant.From(result));
+			return result;
 		});
 	}
 
@@ -30,12 +30,21 @@ public partial class GodotTask<[MustBeVariant] T> : GodotTask, IAwaiter<T>, INot
 	{
 		return this.Task.GetAwaiter().GetResult();
 	}
+
+	public override Variant GetResult()
+	{
+		base.GetResult();
+		return Variant.From(this.Task.GetAwaiter().GetResult());
+	}
 }
 
 public static class GodotTaskTExtensions
 {
-	public static GodotTask<T> ToGodotTask<[MustBeVariant] T>(this Task<T> task)
+	extension<[MustBeVariant] T>(Task<T> self)
 	{
-		return new GodotTask<T>(task);
+		public GodotTask<T> ToGodotTask()
+		{
+			return new GodotTask<T>(self);
+		}
 	}
 }

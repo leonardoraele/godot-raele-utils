@@ -23,7 +23,15 @@ public static class TweenExtensionMethods
 
 		public Tween AddDelay(Task task, TimeSpan? timeout = null)
 		{
-			AwaitTweener tweener = self.TweenAwait(task.ToSignal());
+			task = task.ContinueWith(_ =>
+			{
+				if (task.IsFaulted)
+					GD.PushError(task.Exception);
+				if (!task.IsCompletedSuccessfully)
+					self.Kill();
+				return Task.CompletedTask;
+			});
+			AwaitTweener tweener = self.TweenAwait(task.ToGodotTask().GetSignal(GodotTask.SignalName.Succeeded));
 			if (timeout.HasValue) tweener.SetTimeout(timeout.Value.TotalSeconds);
 			return self;
 		}
@@ -90,7 +98,7 @@ public static class TweenExtensionMethods
 		public Task PlayAsync()
 		{
 			self.Play();
-			return self.WhenSignalEmitted(Tween.SignalName.Finished).ToTask();
+			return self.GetSignal(Tween.SignalName.Finished).WhenEmitted();
 		}
 	}
 }

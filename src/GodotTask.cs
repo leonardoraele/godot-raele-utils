@@ -11,13 +11,9 @@ namespace Raele.GodotUtils;
 /// </summary>
 public partial class GodotTask : GodotObject, IAwaiter<Variant>, INotifyCompletion, IAwaitable<Variant>
 {
-	public readonly Task<Variant> Task;
+	public readonly Task Task;
 
 	public GodotTask(Task task)
-		: this(task.OnSucceeded(() => Variant.NULL))
-	{}
-
-	public GodotTask(Task<Variant> task)
 	{
 		this.Task = task.ContinueWith(task =>
 		{
@@ -26,7 +22,7 @@ public partial class GodotTask : GodotObject, IAwaiter<Variant>, INotifyCompleti
 			{
 				case TaskStatus.RanToCompletion:
 					this.EmitSignal(SignalName.Succeeded);
-					return task.Result;
+					break;
 				case TaskStatus.Canceled:
 					this.EmitSignal(SignalName.Canceled);
 					break;
@@ -34,7 +30,6 @@ public partial class GodotTask : GodotObject, IAwaiter<Variant>, INotifyCompleti
 					this.EmitSignal(SignalName.Faulted);
 					break;
 			}
-			return Variant.NULL;
 		});
 	}
 
@@ -50,7 +45,7 @@ public partial class GodotTask : GodotObject, IAwaiter<Variant>, INotifyCompleti
 		return this;
 	}
 
-	public Variant GetResult()
+	public virtual Variant GetResult()
 	{
 		this.Task.GetAwaiter().GetResult();
 		return Variant.NULL;
@@ -58,14 +53,17 @@ public partial class GodotTask : GodotObject, IAwaiter<Variant>, INotifyCompleti
 
 	public void OnCompleted(Action continuation)
 	{
-		this.Task.GetAwaiter().OnCompleted(continuation);
+		this.Task.ContinueWith(_ => continuation());
 	}
 }
 
 public static class GodotTaskExtensions
 {
-	public static GodotTask ToGodotTask(this Task task)
+	extension(Task self)
 	{
-		return new GodotTask(task);
+		public GodotTask ToGodotTask()
+		{
+			return new GodotTask(self);
+		}
 	}
 }
