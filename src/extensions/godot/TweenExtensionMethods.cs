@@ -56,10 +56,11 @@ public static class TweenExtensionMethods
 		public Tween AddPropertyTweener<[MustBeVariant] T>(
 			GodotObject @object,
 			NodePath property,
-			T finalVal,
+			T? from = default,
+			bool fromCurrent = false,
+			T? to = default,
 			TimeSpan? duration = null,
 			bool relative = false,
-			T? from = default,
 			Func<double, double>? interp = null,
 			TimeSpan? delay = null,
 			Tween.EaseType? ease = null,
@@ -67,8 +68,10 @@ public static class TweenExtensionMethods
 		)
 		{
 			double durationSec = duration?.TotalSeconds ?? DEFAULT_TWEEN_DURATION_SEC;
-			PropertyTweener tweener = self.TweenProperty(@object, property, Variant.From(finalVal), durationSec);
+			Variant finalVal = to != null ? Variant.From(to) : @object.Get(property.GetAsPropertyPath().ToString());
+			PropertyTweener tweener = self.TweenProperty(@object, property, finalVal, durationSec);
 			if (relative) tweener.AsRelative();
+			if (fromCurrent) tweener.FromCurrent();
 			if (from != null) tweener.From(Variant.From(from));
 			if (interp != null) tweener.SetCustomInterpolator(Callable.From((double d) => interp(d)));
 			if (delay.HasValue) tweener.SetDelay(delay.Value.TotalSeconds);
@@ -82,6 +85,12 @@ public static class TweenExtensionMethods
 			/*SubtweenTweener tweener =*/ self.TweenSubtween(subtween);
 			// if (delay.HasValue) tweener.SetDelay(delay.Value.TotalSeconds);
 			return self;
+		}
+
+		public Task PlayAsync()
+		{
+			self.Play();
+			return self.WhenSignalEmitted(Tween.SignalName.Finished).ToTask();
 		}
 	}
 }
