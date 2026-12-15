@@ -36,26 +36,103 @@ public static class GodotSignalMethods
 
 	extension(Signal self)
 	{
-		public Task<Godot.Collections.Array> WhenEmitted(CancellationToken? token = null)
+		public Error Connect(Callable callable, GodotObject.ConnectFlags flags)
 		{
-			// TODO // FIXME The implementation below was commented because it is broken. The issue is that it assumes
-			// the Callable callback will receive an array of Variants as a single argument, but it actually receives
-			// the signal arguments as separate parameters, not as a single array of Variants. This causes an argument
-			// count mismatch and throws an exception. To fix this, we need separate implementations of this method with
-			// different number of generic parameters so that the caller can specify the parameter types of the signal.
-			return Task.FromResult(new Godot.Collections.Array());
-			// TaskCompletionSource<Godot.Collections.Array> tcs = new();
+			return self.Owner.Connect(self.Name, callable, (uint) flags);
+		}
 
-			// Callable callback = Callable.From<Godot.Collections.Array>(tcs.SetResult);
-			// Error error = self.Owner.Connect(self.Name, callback, (uint) GodotObject.ConnectFlags.OneShot);
-			// if (error != Error.Ok)
-			// 	tcs.SetException(new InvalidOperationException($"Failed to connect signal. Error: {error}. Owner: {self.Owner} ({self.Owner.GetType().FullName}). Signal: {self.Name}"));
-			// token?.Register(() =>
-			// {
-			// 	self.Owner.Disconnect(self.Name, callback);
-			// 	tcs.SetCanceled();
-			// });
-			// return tcs.Task;
+		public void Disconnect(Callable callable)
+		{
+			self.Owner.Disconnect(self.Name, callable);
+		}
+
+		public async Task<Variant[]> WhenEmitted()
+		{
+			return await self;
+		}
+
+		public Task WhenEmitted(CancellationToken token)
+		{
+			TaskCompletionSource tcs = new();
+			Callable callback = Callable.From(tcs.SetResult);
+			Error error = self.Connect(callback, GodotObject.ConnectFlags.OneShot);
+			if (error != Error.Ok)
+				throw new InvalidOperationException($"Failed to connect signal. Error: {error}. Owner: {self.Owner} ({self.Owner.GetType().FullName}). Signal: {self.Name}");
+			token.Register(() =>
+			{
+				self.Owner.Disconnect(self.Name, callback);
+				tcs.SetCanceled();
+			});
+			return tcs.Task;
+		}
+
+		public Task<T> WhenEmitted<[MustBeVariant] T>(CancellationToken? token = null)
+		{
+			TaskCompletionSource<T> tcs = new();
+			Callable callback = Callable.From<T>(tcs.SetResult);
+			Error error = self.Connect(callback, GodotObject.ConnectFlags.OneShot);
+			if (error != Error.Ok)
+				throw new InvalidOperationException($"Failed to connect signal. Error: {error}. Owner: {self.Owner} ({self.Owner.GetType().FullName}). Signal: {self.Name}");
+			token?.Register(() =>
+			{
+				self.Owner.Disconnect(self.Name, callback);
+				tcs.SetCanceled();
+			});
+			return tcs.Task;
+		}
+
+		public Task<(T1, T2)> WhenEmitted<[MustBeVariant] T1, [MustBeVariant] T2>(CancellationToken? token = null)
+		{
+			TaskCompletionSource<(T1, T2)> tcs = new();
+			Callable callback = Callable.From<T1, T2>((t1, t2) => tcs.SetResult((t1, t2)));
+			Error error = self.Connect(callback, GodotObject.ConnectFlags.OneShot);
+			if (error != Error.Ok)
+				throw new InvalidOperationException($"Failed to connect signal. Error: {error}. Owner: {self.Owner} ({self.Owner.GetType().FullName}). Signal: {self.Name}");
+			token?.Register(() =>
+			{
+				self.Owner.Disconnect(self.Name, callback);
+				tcs.SetCanceled();
+			});
+			return tcs.Task;
+		}
+
+		public Task<(T1, T2, T3)> WhenEmitted<
+			[MustBeVariant] T1,
+			[MustBeVariant] T2,
+			[MustBeVariant] T3
+		>(CancellationToken? token = null)
+		{
+			TaskCompletionSource<(T1, T2, T3)> tcs = new();
+			Callable callback = Callable.From<T1, T2, T3>((t1, t2, t3) => tcs.SetResult((t1, t2, t3)));
+			Error error = self.Connect(callback, GodotObject.ConnectFlags.OneShot);
+			if (error != Error.Ok)
+				throw new InvalidOperationException($"Failed to connect signal. Error: {error}. Owner: {self.Owner} ({self.Owner.GetType().FullName}). Signal: {self.Name}");
+			token?.Register(() =>
+			{
+				self.Owner.Disconnect(self.Name, callback);
+				tcs.SetCanceled();
+			});
+			return tcs.Task;
+		}
+
+		public Task<(T1, T2, T3, T4)> WhenEmitted<
+			[MustBeVariant] T1,
+			[MustBeVariant] T2,
+			[MustBeVariant] T3,
+			[MustBeVariant] T4
+		>(CancellationToken? token = null)
+		{
+			TaskCompletionSource<(T1, T2, T3, T4)> tcs = new();
+			Callable callback = Callable.From<T1, T2, T3, T4>((t1, t2, t3, t4) => tcs.SetResult((t1, t2, t3, t4)));
+			Error error = self.Connect(callback, GodotObject.ConnectFlags.OneShot);
+			if (error != Error.Ok)
+				throw new InvalidOperationException($"Failed to connect signal. Error: {error}. Owner: {self.Owner} ({self.Owner.GetType().FullName}). Signal: {self.Name}");
+			token?.Register(() =>
+			{
+				self.Owner.Disconnect(self.Name, callback);
+				tcs.SetCanceled();
+			});
+			return tcs.Task;
 		}
 	}
 }

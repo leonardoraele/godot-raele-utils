@@ -40,6 +40,9 @@ public static class GodotObjectExtensionMethods
 		public Signal GetSignal(StringName signalName)
 			=> new Signal(self, signalName);
 
+		public Callable GetMethod(StringName methodName)
+			=> new Callable(self, methodName);
+
 		public Variant GetMetaOrDefault(StringName name, Variant defaultValue = new())
 			=> self.HasMeta(name)
 				? self.GetMeta(name)
