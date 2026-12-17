@@ -1,4 +1,5 @@
 using System.Threading;
+using System.Threading.Tasks;
 using Godot;
 
 namespace Raele.GodotUtils.Extensions;
@@ -7,14 +8,22 @@ public static class CancellationTokenExtensions
 {
 	extension(CancellationToken)
 	{
-		public static CancellationToken WhenTreeExiting(Node node)
+		public static CancellationToken FromTask(Task task)
 		{
 			CancellationTokenSource canceller = new();
-			node.Connect(
-				Node.SignalName.TreeExiting,
-				Callable.From(canceller.Cancel),
-				(uint) GodotObject.ConnectFlags.OneShot
-			);
+			task.ContinueWith(_ => canceller.Cancel());
+			return canceller.Token;
+		}
+
+		public static CancellationToken FromSignal(GodotObject @object, StringName signalName)
+		{
+			return FromSignal(new Signal(@object, signalName));
+		}
+
+		public static CancellationToken FromSignal(Signal signal)
+		{
+			CancellationTokenSource canceller = new();
+			signal.Connect(Callable.From(canceller.Cancel), GodotObject.ConnectFlags.OneShot);
 			return canceller.Token;
 		}
 	}

@@ -62,7 +62,7 @@ public static class TweenExtensionMethods
 		}
 
 		public Tween AddPropertyTweener<[MustBeVariant] T>(
-			GodotObject @object,
+			GodotObject subject,
 			NodePath property,
 			T? from = default,
 			bool fromCurrent = false,
@@ -76,8 +76,8 @@ public static class TweenExtensionMethods
 		)
 		{
 			double durationSec = duration?.TotalSeconds ?? DEFAULT_TWEEN_DURATION_SEC;
-			Variant finalVal = to != null ? Variant.From(to) : @object.Get(property.GetAsPropertyPath().ToString());
-			PropertyTweener tweener = self.TweenProperty(@object, property, finalVal, durationSec);
+			Variant finalVal = to != null ? Variant.From(to) : subject.Get(property.GetAsPropertyPath().ToString());
+			PropertyTweener tweener = self.TweenProperty(subject, property, finalVal, durationSec);
 			if (relative) tweener.AsRelative();
 			if (fromCurrent) tweener.FromCurrent();
 			if (from != null) tweener.From(Variant.From(from));
