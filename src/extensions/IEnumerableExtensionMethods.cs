@@ -163,4 +163,11 @@ public static class IEnumerableExtensionMethods
 		}
 	}
 
+	extension<T>(IEnumerable<IEnumerable<T>> self)
+	{
+		public IEnumerable<T> Flatten()
+		{
+			return self.SelectMany(sublist => sublist);
+		}
+	}
 }

@@ -71,6 +71,11 @@ public class EventChannel<EventType> : EventChannel<EventType>.IObserver where E
 	public Task PublishAsync(EventType @event)
 	{
 		this.Publish(@event);
-		return (@event as AsyncEvent)?.WhenCompleted() ?? Task.CompletedTask;
+		if (@event is not AsyncEvent async)
+		{
+			GD.PushWarning($"{nameof(EventChannel<>)}.{nameof(PublishAsync)}() called with an event that is not an {nameof(AsyncEvent)}. Did you called the wrong method? Event: \"{@event}\" ({@event.GetType()})");
+			return Task.CompletedTask;
+		}
+		return async.WhenCompleted();
 	}
 }
