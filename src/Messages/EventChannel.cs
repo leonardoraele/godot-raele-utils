@@ -3,12 +3,11 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
-using Raele.GodotUtils.Extensions;
 using Raele.GodotUtils.Messages;
 
 namespace Raele.GodotUtils;
 
-public class AsyncEventChannel<EventType> : AsyncEventChannel<EventType>.IObserver where EventType : AsyncEvent
+public class EventChannel<EventType> : EventChannel<EventType>.IObserver where EventType : Event
 {
 	//==================================================================================================================
 	// FIELDS
@@ -51,9 +50,8 @@ public class AsyncEventChannel<EventType> : AsyncEventChannel<EventType>.IObserv
 		this.Listeners.Remove(listener);
 	}
 
-	public Task Publish(EventType @event)
+	public void Publish(EventType @event)
 	{
-		TaskCompletionSource tcs = new();
 		Callable.From(() =>
 		{
 			foreach (Action<EventType> listener in this.Listeners)
@@ -67,8 +65,12 @@ public class AsyncEventChannel<EventType> : AsyncEventChannel<EventType>.IObserv
 					GD.PushError(e);
 				}
 			}
-			tcs.SetResult();
-		});
-		return tcs.Task.OnSucceeded(() => @event.WhenCompleted());
+		}).CallDeferred();
+	}
+
+	public Task PublishAsync(EventType @event)
+	{
+		this.Publish(@event);
+		return (@event as AsyncEvent)?.WhenCompleted() ?? Task.CompletedTask;
 	}
 }
