@@ -1,13 +1,20 @@
-using System.Collections.Generic;
-using System.Threading;
-
 namespace Raele.GodotUtils.Messages;
 
-public partial class Event<T> : Event where T : Event
+public partial class Event<PayloadType> : Event
 {
-	public static IAsyncEnumerable<T> Subscribe(CancellationToken token)
-		=> MessageBus.Singleton.Subscribe<T>(token);
+	public Event(PayloadType payload)
+	{
+		this.Payload = payload;
+	}
 
-	public static void Publish(T @event)
-		=> MessageBus.Singleton.PublishEvent(@event);
+	public Event(string name, PayloadType payload)
+	{
+		this.EventName = name;
+		this.Payload = payload;
+	}
+
+	public readonly PayloadType Payload;
+	private readonly string? EventName = null;
+
+	public override string Name => this.EventName ?? base.Name;
 }

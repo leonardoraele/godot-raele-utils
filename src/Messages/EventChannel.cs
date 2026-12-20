@@ -52,20 +52,22 @@ public class EventChannel<EventType> : EventChannel<EventType>.IObserver where E
 
 	public void Publish(EventType @event)
 	{
-		Callable.From(() =>
+		Callable.From(() => this.PublishSync(@event)).CallDeferred();
+	}
+
+	public void PublishSync(EventType @event)
+	{
+		foreach (Action<EventType> listener in this.Listeners)
 		{
-			foreach (Action<EventType> listener in this.Listeners)
+			try
 			{
-				try
-				{
-					listener.Invoke(@event);
-				}
-				catch (Exception e)
-				{
-					GD.PushError(e);
-				}
+				listener.Invoke(@event);
 			}
-		}).CallDeferred();
+			catch (Exception e)
+			{
+				GD.PushError(e);
+			}
+		}
 	}
 
 	public Task PublishAsync(EventType @event)
