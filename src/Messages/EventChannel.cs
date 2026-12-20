@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
+using Raele.GodotUtils.Extensions;
 using Raele.GodotUtils.Messages;
 
 namespace Raele.GodotUtils;
@@ -57,6 +58,7 @@ public class EventChannel<EventType> : EventChannel<EventType>.IObserver where E
 
 	public void PublishSync(EventType @event)
 	{
+		this.DebugLog($"Event published: {@event}");
 		foreach (Action<EventType> listener in this.Listeners)
 		{
 			try

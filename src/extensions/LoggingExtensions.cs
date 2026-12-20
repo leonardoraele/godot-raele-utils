@@ -1,29 +1,78 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Godot;
 
 namespace Raele.GodotUtils.Extensions;
 
 public static class LoggingExtensions
 {
-	extension(GodotObject self)
+	extension(object self)
 	{
-		// TODO Use GD.Print instead when `OS.IsDebugBuild() == false`
-		public void DebugLog(string message, params object[] details)
+		// public void DebugLog(string message)
+		// 	=> Callable.From(() => GD.PrintRich([
+		// 		$"[bgcolor={GetNextColorCode()}]",
+		// 		message,
+		// 		$"[color=dim_gray]",
+		// 		$"\n └ {GetFrameString()} {GetTimeString()} @ {GetIdentityString(self)}"
+		// 		// $"\n\t[hint={detailsObj.ToString().ToJsonString()}]{message}[/hint]"
+		// 	])).CallDeferred();
+
+		// public void DebugLog(string message, Variant arg, [CallerArgumentExpression(nameof(arg))] string argName = "")
+		// 	=> Callable.From(() => GD.PrintRich([
+		// 		$"[bgcolor={GetNextColorCode()}]",
+		// 		message,
+		// 		$"[color=dim_gray]",
+		// 		$"\n ├ \"{argName}\" = {arg}",
+		// 		$"\n └ {GetFrameString()} {GetTimeString()} @ {GetIdentityString(self)}"
+		// 		// $"\n\t[hint={detailsObj.ToString().ToJsonString()}]{message}[/hint]"
+		// 	])).CallDeferred();
+
+		public void DebugLog(
+			string message,
+			Variant arg1 = default,
+			Variant arg2 = default,
+			Variant arg3 = default,
+			Variant arg4 = default,
+			Variant arg5 = default,
+			Variant arg6 = default,
+			Variant arg7 = default,
+			Variant arg8 = default,
+			[CallerArgumentExpression(nameof(arg1))] string? arg1Name = null,
+			[CallerArgumentExpression(nameof(arg2))] string? arg2Name = null,
+			[CallerArgumentExpression(nameof(arg3))] string? arg3Name = null,
+			[CallerArgumentExpression(nameof(arg4))] string? arg4Name = null,
+			[CallerArgumentExpression(nameof(arg5))] string? arg5Name = null,
+			[CallerArgumentExpression(nameof(arg6))] string? arg6Name = null,
+			[CallerArgumentExpression(nameof(arg7))] string? arg7Name = null,
+			[CallerArgumentExpression(nameof(arg8))] string? arg8Name = null
+		)
 			=> Callable.From(() => GD.PrintRich([
 				$"[bgcolor={GetNextColorCode()}]",
 				message,
 				$"[color=dim_gray]",
-				..details.Select(@object => $"\n ├ {@object}"),
-				$"\n └ {GetFrameString()} {GetTimeString()} @ {self.GetIdentityString()}"
+				arg1Name == null ? "" : $"\n ├ \"{arg1Name}\" = {arg1}",
+				arg2Name == null ? "" : $"\n ├ \"{arg2Name}\" = {arg2}",
+				arg3Name == null ? "" : $"\n ├ \"{arg3Name}\" = {arg3}",
+				arg4Name == null ? "" : $"\n ├ \"{arg4Name}\" = {arg4}",
+				arg5Name == null ? "" : $"\n ├ \"{arg5Name}\" = {arg5}",
+				arg6Name == null ? "" : $"\n ├ \"{arg6Name}\" = {arg6}",
+				arg7Name == null ? "" : $"\n ├ \"{arg7Name}\" = {arg7}",
+				arg8Name == null ? "" : $"\n ├ \"{arg8Name}\" = {arg8}",
+				$"\n └ {GetFrameString()} {GetTimeString()} @ {self.GetType().Name}: {GetIdentityString(self)}"
 				// $"\n\t[hint={detailsObj.ToString().ToJsonString()}]{message}[/hint]"
 			])).CallDeferred();
 
-		private string GetIdentityString()
-			=> self is Node node ? $"\"{node.GetPath()}\""
-				: self is Resource res ? $"{res.GetType().Name} \"{(!res.ResourceName.IsWhiteSpace() ? res.ResourceName : Path.GetFileName(res.ResourcePath))}\" {{{res.GetRid()}}}"
-				: self.GetType().Name;
+		// public void DebugLog(string message, params object[] details)
+		// 	=> Callable.From(() => GD.PrintRich([
+		// 		$"[bgcolor={GetNextColorCode()}]",
+		// 		message,
+		// 		$"[color=dim_gray]",
+		// 		..details.Select(@object => $"\n ├ {@object}"),
+		// 		$"\n └ {GetFrameString()} {GetTimeString()} @ {GetIdentityString(self)}"
+		// 		// $"\n\t[hint={detailsObj.ToString().ToJsonString()}]{message}[/hint]"
+		// 	])).CallDeferred();
 	}
 
 	private static readonly Color[] COLORS = Enumerable.Range(0, 8).Select(i => Color.FromHsv(i / 8f, 1f, .2f)).ToArray();
@@ -39,4 +88,8 @@ public static class LoggingExtensions
 		=> $"#{Engine.GetPhysicsFrames():N0}";
 	private static string GetTimeString()
 		=> DateTime.Now.ToString("HH:mm:ss.fff");
+	private static string GetIdentityString(object @object)
+		=> @object is Node node ? $"\"{node.GetPath()}\""
+			: @object is Resource res ? $"\"{(!res.ResourceName.IsWhiteSpace() ? res.ResourceName : Path.GetFileName(res.ResourcePath))}\" {{{res.GetRid()}}}"
+			: $"{@object}";
 }
