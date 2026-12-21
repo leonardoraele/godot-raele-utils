@@ -83,6 +83,48 @@ public static class GodotObjectExtensionMethods
 		public Dictionary<string, Variant> GetMetaAsDictionary()
 			=> self.GetMetaList().ToDictionary(meta => meta.ToString(), meta => self.GetMeta(meta));
 
+		public bool TryPopMeta(StringName name, out Variant value)
+		{
+			if (self.HasMeta(name))
+			{
+				value = self.PopMeta(name);
+				return true;
+			}
+			value = default;
+			return false;
+		}
+
+		public bool TryPopMeta<[MustBeVariant] T>(StringName name, [MaybeNullWhen(false)] out T value)
+		{
+			if (self.HasMeta(name))
+			{
+				value = self.PopMeta(name).As<T>();
+				return true;
+			}
+			value = default;
+			return false;
+		}
+
+		public T PopMetaOrDefault<[MustBeVariant] T>(StringName name, T defaultValue)
+			=> self.HasMeta(name)
+				? self.PopMeta(name).As<T>()
+				: defaultValue;
+
+		public Variant PopMetaOrDefault(StringName name, Variant defaultValue = new())
+			=> self.HasMeta(name)
+				? self.PopMeta(name)
+				: defaultValue;
+
+		public T PopMeta<[MustBeVariant] T>(StringName name)
+			=> self.PopMeta(name).As<T>();
+
+		public Variant PopMeta(StringName name)
+		{
+			Variant value = self.GetMeta(name);
+			self.RemoveMeta(name);
+			return value;
+		}
+
 		/// <summary>
 		/// Disconnects a signal from a callable if it is currently connected.
 		/// </summary>

@@ -8,7 +8,7 @@ using Raele.GodotUtils.Messages;
 
 namespace Raele.GodotUtils;
 
-public class EventChannel<EventType> : EventChannel<EventType>.IObserver where EventType : Event
+public class EventChannel<[MustBeVariant] EventType> : EventChannel<EventType>.IObserver where EventType : Event
 {
 	//==================================================================================================================
 	// FIELDS
@@ -51,12 +51,12 @@ public class EventChannel<EventType> : EventChannel<EventType>.IObserver where E
 		this.Listeners.Remove(listener);
 	}
 
-	public void Publish(EventType @event)
+	public void PublishDeferred(EventType @event)
 	{
-		Callable.From(() => this.PublishSync(@event)).CallDeferred();
+		Callable.From(() => this.Publish(@event)).CallDeferred();
 	}
 
-	public void PublishSync(EventType @event)
+	public void Publish(EventType @event)
 	{
 		this.DebugLog($"Event published: {@event}");
 		foreach (Action<EventType> listener in this.Listeners)
@@ -71,15 +71,13 @@ public class EventChannel<EventType> : EventChannel<EventType>.IObserver where E
 			}
 		}
 	}
+}
 
-	public Task PublishAsync(EventType @event)
+public class AsyncEventChannel<[MustBeVariant] EventType> : EventChannel<EventType> where EventType : AsyncEvent
+{
+	public Task PublishAndWait(EventType @event)
 	{
 		this.Publish(@event);
-		if (@event is not AsyncEvent async)
-		{
-			GD.PushWarning($"{nameof(EventChannel<>)}.{nameof(PublishAsync)}() called with an event that is not an {nameof(AsyncEvent)}. Did you called the wrong method? Event: \"{@event}\" ({@event.GetType()})");
-			return Task.CompletedTask;
-		}
-		return async.WhenCompleted();
+		return @event.WhenCompleted();
 	}
 }

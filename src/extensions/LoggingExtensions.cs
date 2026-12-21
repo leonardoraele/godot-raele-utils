@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -48,21 +49,72 @@ public static class LoggingExtensions
 			[CallerArgumentExpression(nameof(arg7))] string? arg7Name = null,
 			[CallerArgumentExpression(nameof(arg8))] string? arg8Name = null
 		)
-			=> Callable.From(() => GD.PrintRich([
+#if DEBUG
+			=> GD.PrintRich([
 				$"[bgcolor={GetNextColorCode()}]",
 				message,
 				$"[color=dim_gray]",
-				arg1Name == null ? "" : $"\n ├ \"{arg1Name}\" = {arg1}",
-				arg2Name == null ? "" : $"\n ├ \"{arg2Name}\" = {arg2}",
-				arg3Name == null ? "" : $"\n ├ \"{arg3Name}\" = {arg3}",
-				arg4Name == null ? "" : $"\n ├ \"{arg4Name}\" = {arg4}",
-				arg5Name == null ? "" : $"\n ├ \"{arg5Name}\" = {arg5}",
-				arg6Name == null ? "" : $"\n ├ \"{arg6Name}\" = {arg6}",
-				arg7Name == null ? "" : $"\n ├ \"{arg7Name}\" = {arg7}",
-				arg8Name == null ? "" : $"\n ├ \"{arg8Name}\" = {arg8}",
+				arg1Name == null ? "" : $"\n ├ \"{arg1Name}\" = {GetIdentityString(arg1)}",
+				arg2Name == null ? "" : $"\n ├ \"{arg2Name}\" = {GetIdentityString(arg2)}",
+				arg3Name == null ? "" : $"\n ├ \"{arg3Name}\" = {GetIdentityString(arg3)}",
+				arg4Name == null ? "" : $"\n ├ \"{arg4Name}\" = {GetIdentityString(arg4)}",
+				arg5Name == null ? "" : $"\n ├ \"{arg5Name}\" = {GetIdentityString(arg5)}",
+				arg6Name == null ? "" : $"\n ├ \"{arg6Name}\" = {GetIdentityString(arg6)}",
+				arg7Name == null ? "" : $"\n ├ \"{arg7Name}\" = {GetIdentityString(arg7)}",
+				arg8Name == null ? "" : $"\n ├ \"{arg8Name}\" = {GetIdentityString(arg8)}",
 				$"\n └ {GetFrameString()} {GetTimeString()} @ {self.GetType().Name}: {GetIdentityString(self)}"
 				// $"\n\t[hint={detailsObj.ToString().ToJsonString()}]{message}[/hint]"
-			])).CallDeferred();
+			]);
+#else
+		{}
+#endif
+
+		// public void Assert(
+		// 	[DoesNotReturnIf(false)] bool condition,
+		// 	[CallerArgumentExpression(nameof(condition))] string? conditionExpression = null
+		// )
+		// {
+		// 	System.Diagnostics.Debug.Assert(
+		// 		condition,
+		// 		$"\"{conditionExpression}\""
+		// 		+ $"At: {GetIdentityString(self)} ({self.GetType().FullName})"
+		// 		+ $"@ {GetFrameString()} {GetTimeString()}"
+		// 	);
+		// }
+
+		// public void Assert(
+		// 	object? condition,
+		// 	[CallerArgumentExpression(nameof(condition))] string? conditionExpression = null
+		// )
+		// {
+		// 	if (!OS.IsDebugBuild())
+		// 	{
+		// 		System.Diagnostics.Debug.Assert(condition != null);
+		// 		return; // TODO Send analytics report
+		// 	}
+		// 	switch (condition)
+		// 	{
+		// 		case bool b when !b:
+		// 		case byte @byte when @byte == 0:
+		// 		case sbyte sb when sb == 0:
+		// 		case short s when s == 0:
+		// 		case int i when i == 0:
+		// 		case long l when l == 0:
+		// 		case ulong ul when ul == 0:
+		// 		case float f when Math.Abs(f) < float.Epsilon:
+		// 		case double d when Math.Abs(d) < double.Epsilon:
+		// 		case decimal dec when dec == 0:
+		// 		case char c when c == '\0':
+		// 		case string str when string.IsNullOrEmpty(str):
+		// 		case null:
+		// 			GD.PushError(
+		// 				$"Assertion failed: \"{conditionExpression}\"",
+		// 				$"At: {GetIdentityString(self)} ({self.GetType().FullName})",
+		// 				$"@ {GetFrameString()} {GetTimeString()}"
+		// 			);
+		// 			throw new Exception($"Assertion failed: \"{conditionExpression}\"");
+		// 	}
+		// }
 
 		// public void DebugLog(string message, params object[] details)
 		// 	=> Callable.From(() => GD.PrintRich([
