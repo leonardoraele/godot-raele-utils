@@ -45,10 +45,11 @@ public static class LoggingExtensions
 			[CallerArgumentExpression(nameof(arg5))] string? arg5Name = null,
 			[CallerArgumentExpression(nameof(arg6))] string? arg6Name = null,
 			[CallerArgumentExpression(nameof(arg7))] string? arg7Name = null,
-			[CallerArgumentExpression(nameof(arg8))] string? arg8Name = null
+			[CallerArgumentExpression(nameof(arg8))] string? arg8Name = null,
+			[CallerMemberName] string? memberName = null
 		)
 			=> GD.PushError([
-				$"{self.GetType().Name}: {message}",
+				$"{self.GetType().Name}.{memberName}: {message}",
 				arg1Name == null ? "" : $"\n ├ {{ {arg1Name} }} = {GetIdentityString(arg1)}",
 				arg2Name == null ? "" : $"\n ├ {{ {arg2Name} }} = {GetIdentityString(arg2)}",
 				arg3Name == null ? "" : $"\n ├ {{ {arg3Name} }} = {GetIdentityString(arg3)}",
@@ -57,8 +58,9 @@ public static class LoggingExtensions
 				arg6Name == null ? "" : $"\n ├ {{ {arg6Name} }} = {GetIdentityString(arg6)}",
 				arg7Name == null ? "" : $"\n ├ {{ {arg7Name} }} = {GetIdentityString(arg7)}",
 				arg8Name == null ? "" : $"\n ├ {{ {arg8Name} }} = {GetIdentityString(arg8)}",
-				$"\n └ {GetFrameString()} {GetTimeString()} @ {GetIdentityString(self)}"
-				// $"\n\t[hint={detailsObj.ToString().ToJsonString()}]{message}[/hint]"
+				$"\n └ {GetFrameString()} {GetTimeString()} @ {GetIdentityString(self)}",
+				System.Environment.StackTrace,
+				"\n"
 			]);
 
 		public void LogWarn(
@@ -78,10 +80,11 @@ public static class LoggingExtensions
 			[CallerArgumentExpression(nameof(arg5))] string? arg5Name = null,
 			[CallerArgumentExpression(nameof(arg6))] string? arg6Name = null,
 			[CallerArgumentExpression(nameof(arg7))] string? arg7Name = null,
-			[CallerArgumentExpression(nameof(arg8))] string? arg8Name = null
+			[CallerArgumentExpression(nameof(arg8))] string? arg8Name = null,
+			[CallerMemberName] string? memberName = null
 		)
 			=> GD.PushWarning([
-				$"{self.GetType().Name}: {message}",
+				$"{self.GetType().Name}.{memberName}: {message}",
 				arg1Name == null ? "" : $"\n ├ {{ {arg1Name} }} = {GetIdentityString(arg1)}",
 				arg2Name == null ? "" : $"\n ├ {{ {arg2Name} }} = {GetIdentityString(arg2)}",
 				arg3Name == null ? "" : $"\n ├ {{ {arg3Name} }} = {GetIdentityString(arg3)}",
@@ -90,8 +93,8 @@ public static class LoggingExtensions
 				arg6Name == null ? "" : $"\n ├ {{ {arg6Name} }} = {GetIdentityString(arg6)}",
 				arg7Name == null ? "" : $"\n ├ {{ {arg7Name} }} = {GetIdentityString(arg7)}",
 				arg8Name == null ? "" : $"\n ├ {{ {arg8Name} }} = {GetIdentityString(arg8)}",
-				$"\n └ {GetFrameString()} {GetTimeString()} @ {GetIdentityString(self)}"
-				// $"\n\t[hint={detailsObj.ToString().ToJsonString()}]{message}[/hint]"
+				$"\n └ {GetFrameString()} {GetTimeString()} @ {GetIdentityString(self)}",
+				"\n"
 			]);
 
 		public void LogDebug(
@@ -111,12 +114,13 @@ public static class LoggingExtensions
 			[CallerArgumentExpression(nameof(arg5))] string? arg5Name = null,
 			[CallerArgumentExpression(nameof(arg6))] string? arg6Name = null,
 			[CallerArgumentExpression(nameof(arg7))] string? arg7Name = null,
-			[CallerArgumentExpression(nameof(arg8))] string? arg8Name = null
+			[CallerArgumentExpression(nameof(arg8))] string? arg8Name = null,
+			[CallerMemberName] string? memberName = null
 		)
 #if DEBUG
 			=> GD.PrintRich([
 				$"[bgcolor={GetNextColorCode()}]",
-				$"{self.GetType().Name}: {message}",
+				$"{self.GetType().Name}.{memberName}: {message}",
 				$"[color=dim_gray]",
 				arg1Name == null ? "" : $"\n ├ {{ {arg1Name} }} = {GetIdentityString(arg1)}",
 				arg2Name == null ? "" : $"\n ├ {{ {arg2Name} }} = {GetIdentityString(arg2)}",
@@ -126,8 +130,8 @@ public static class LoggingExtensions
 				arg6Name == null ? "" : $"\n ├ {{ {arg6Name} }} = {GetIdentityString(arg6)}",
 				arg7Name == null ? "" : $"\n ├ {{ {arg7Name} }} = {GetIdentityString(arg7)}",
 				arg8Name == null ? "" : $"\n ├ {{ {arg8Name} }} = {GetIdentityString(arg8)}",
-				$"\n └ {GetFrameString()} {GetTimeString()} @ {GetIdentityString(self)}"
-				// $"\n\t[hint={detailsObj.ToString().ToJsonString()}]{message}[/hint]"
+				$"\n └ {GetFrameString()} {GetTimeString()} @ {GetIdentityString(self)}",
+				"\n"
 			]);
 #else
 		{}
