@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Godot;
 using Raele.GodotUtils.Adapters;
@@ -6,7 +7,7 @@ using Raele.GodotUtils.Extensions;
 namespace Raele.GodotUtils.Tweenimation;
 
 [Tool][GlobalClass]
-public partial class PropertyTweenimator : Node, ITweenimator
+public partial class PropertyTweenimator : Tweenimator
 {
 	//==================================================================================================================
 	// STATICS & CONSTRUCTORS
@@ -18,8 +19,6 @@ public partial class PropertyTweenimator : Node, ITweenimator
 	// EXPORTS
 	//==================================================================================================================
 
-	[Export] public Node? Subject
-		{ get; set { field = value; this.NotifyPropertyListChanged(); } }
 	[Export] public string Property
 		{ get; set { field = value; this.NotifyPropertyListChanged(); } }
 		= "";
@@ -73,17 +72,22 @@ public partial class PropertyTweenimator : Node, ITweenimator
 	public override void _ValidateProperty(Godot.Collections.Dictionary property)
 	{
 		base._ValidateProperty(property);
+		string prop = property["name"].AsString();
 		switch (property["name"].AsString())
 		{
 			case nameof(this.Property):
-				if (this.Subject == null)
-					break;
-				string[] properties = this.Subject.GetPropertyList()
-					.Select(property => property["name"].AsString())
-					.ToArray()
-					?? [];
+				string[] properties = this.GetSubjects()
+					.Select(subject => subject.GetPropertyListAdapted().ToHashSet())
+					.Aggregate((acc, props) =>
+					{
+						acc.IntersectWith(props);
+						return acc;
+					})
+					.Select(prop => prop.Name)
+					.ToArray();
+				Array.Sort(properties);
 				property["hint"] = (long) PropertyHint.EnumSuggestion;
-				property["hint_string"] = properties.Join(",");
+				property["hint_string"] = properties.JoinIntoString(",");
 				break;
 			case nameof(this.InitialValue):
 			case nameof(this.FinalValue):
@@ -95,13 +99,11 @@ public partial class PropertyTweenimator : Node, ITweenimator
 					property["usage"] = (long) PropertyUsageFlags.None;
 					break;
 				}
-				Variant.Type type = this.Subject != null && !string.IsNullOrWhiteSpace(this.Property)
-					? this.Subject.GetPropertyList()
-						.Select(GodotPropertyInfo.FromGodotDictionary)
-						.Where(property => property.Name == this.Property)
-						.Select(property => property.Type)
-						.FirstOrDefault(Variant.Type.Nil)
-					: Variant.Type.Nil;
+				Variant.Type type = this.GetSubjects()
+					.SelectMany(subject => subject.GetPropertyList())
+					.Where(prop => prop["name"].AsString() == this.Property)
+					.Select(prop => prop["type"].AsVariantType())
+					.FirstOrDefault(Variant.Type.Nil);
 				if (!this.InitialValue.VariantType.IsConvertibleTo(type))
 					this.InitialValue = type.DefaultValue;
 				if (!this.FinalValue.VariantType.IsConvertibleTo(type))
@@ -162,11 +164,10 @@ public partial class PropertyTweenimator : Node, ITweenimator
 	// METHODS
 	//==================================================================================================================
 
-	public void AddTweener(Tween tween)
+	public override Tween CreateTween(Node subject)
 	{
-		if (this.Subject == null || string.IsNullOrWhiteSpace(this.Property))
-			return;
-		PropertyTweener tweener = tween.TweenProperty(this.Subject, this.Property, this.FinalValue, this.Duration)
+		Tween tween = base.CreateTween(subject);
+		PropertyTweener tweener = tween.TweenProperty(subject, this.Property, this.FinalValue, this.Duration)
 			.SetTrans(this.Transition)
 			.SetEase(this.Ease);
 		if (this.RelativeValue)
@@ -180,5 +181,6 @@ public partial class PropertyTweenimator : Node, ITweenimator
 				tweener.From(this.InitialValue);
 				break;
 		}
+		return tween;
 	}
 }

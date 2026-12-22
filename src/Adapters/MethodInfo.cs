@@ -5,7 +5,7 @@ using Raele.GodotUtils.Extensions;
 
 namespace Raele.GodotUtils.Adapters;
 
-public record GodotMethodInfo
+public record MethodInfo
 {
 	//==================================================================================================================
 	// STATICS
@@ -26,13 +26,13 @@ public record GodotMethodInfo
 		get => this._dict["name"].AsString();
 		init => this._dict["name"] = value;
 	}
-	public required GodotPropertyInfo[] Parameters
+	public required PropertyInfo[] Parameters
 	{
 		get => this._dict["args"].AsGodotArray()
 			.Select(arg => arg.AsGodotDictionary())
-			.Select(GodotPropertyInfo.FromGodotDictionary)
+			.Select(PropertyInfo.FromGodotDictionary)
 			.ToArray();
-		init => this._dict["args"] = value.Select(GodotPropertyInfo.ToGodotDictionary).ToGodotArray();
+		init => this._dict["args"] = value.Select(PropertyInfo.ToGodotDictionary).ToGodotArray();
 	}
 	public required Variant[] DefaultArguments
 	{
@@ -58,10 +58,10 @@ public record GodotMethodInfo
 		get => this._dict["id"].AsInt64();
 		init => this._dict["id"] = value;
 	}
-	public required GodotPropertyInfo Return
+	public required PropertyInfo Return
 	{
-		get => GodotPropertyInfo.FromGodotDictionary(this._dict["return"].AsGodotDictionary());
-		init => this._dict["return"] = GodotPropertyInfo.ToGodotDictionary(value);
+		get => PropertyInfo.FromGodotDictionary(this._dict["return"].AsGodotDictionary());
+		init => this._dict["return"] = PropertyInfo.ToGodotDictionary(value);
 	}
 
 	//==================================================================================================================
@@ -70,8 +70,8 @@ public record GodotMethodInfo
 
 	public Godot.Collections.Dictionary ToDictionary() => ToDictionary(this);
 
-	public static Godot.Collections.Dictionary ToDictionary(GodotMethodInfo methodInfo) => methodInfo._dict;
-	public static GodotMethodInfo FromDictionary(Godot.Collections.Dictionary dict)
+	public static Godot.Collections.Dictionary ToDictionary(MethodInfo methodInfo) => methodInfo._dict;
+	public static MethodInfo FromDictionary(Godot.Collections.Dictionary dict)
 		=> new()
 		{
 			DefaultArguments = default!,

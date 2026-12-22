@@ -58,7 +58,7 @@ public class EventChannel<[MustBeVariant] EventType> : EventChannel<EventType>.I
 
 	public void Publish(EventType @event)
 	{
-		this.DebugLog("Event published.", @event);
+		this.LogDebug("Event published.", @event);
 		foreach (Action<EventType> listener in this.Listeners)
 		{
 			try

@@ -115,7 +115,7 @@ public partial class BooleanTest : VariantSource
 	}
 
 	protected override Variant.Type _GetReturnType() => Variant.Type.Bool;
-	protected override IEnumerable<GodotPropertyInfo> _GetAdditionalParameters()
+	protected override IEnumerable<PropertyInfo> _GetAdditionalParameters()
 		=> (this.Subject?.GetAdditionalParameters() ?? [])
 			.Concat(this.RequiresArgument && this.Argument != null ? this.Argument.GetAdditionalParameters() : []);
 	protected override bool _ReferencesSceneNode()

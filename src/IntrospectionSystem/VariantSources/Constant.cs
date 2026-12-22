@@ -84,7 +84,7 @@ public partial class Constant : VariantSource
 		}
 	}
 
-	protected override IEnumerable<GodotPropertyInfo> _GetAdditionalParameters()
+	protected override IEnumerable<PropertyInfo> _GetAdditionalParameters()
 		=> [];
 	protected override Variant _GetValue(Dictionary<string, Variant> @params)
 		=> this.Value;

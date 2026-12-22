@@ -97,7 +97,7 @@ public partial class MathOperation : VariantSource
 
 	protected override Variant.Type _GetReturnType()
 		=> Variant.Type.Float;
-	protected override IEnumerable<GodotPropertyInfo> _GetAdditionalParameters()
+	protected override IEnumerable<PropertyInfo> _GetAdditionalParameters()
 		=> (this.LHS?.GetAdditionalParameters() ?? [])
 			.Concat(this.RHS?.GetAdditionalParameters() ?? []);
 	protected override bool _ReferencesSceneNode()

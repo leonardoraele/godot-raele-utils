@@ -104,7 +104,7 @@ public partial class GDSExpression : VariantSource
 
 	protected override Variant.Type _GetReturnType()
 		=> this.ExpectedType;
-	protected override IEnumerable<GodotPropertyInfo> _GetAdditionalParameters()
+	protected override IEnumerable<PropertyInfo> _GetAdditionalParameters()
 		=> (this.Context?.GetAdditionalParameters() ?? [])
 			.Concat(this.Parameters.Values.WhereNotNull().SelectMany(@param => @param.GetAdditionalParameters()));
 	protected override bool _ReferencesSceneNode()

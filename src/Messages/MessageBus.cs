@@ -145,7 +145,7 @@ public partial class MessageBus : Node
 	public void PublishEvent(Event @event)
 	{
 		if (this.DebugEnabled)
-			this.DebugLog($"[{nameof(MessageBus)}] Event dispatched: {@event.Name}");
+			this.LogDebug($"[{nameof(MessageBus)}] Event dispatched: {@event.Name}");
 		this.GetOrCreateEventBroker(@event.Name).Write(@event);
 	}
 
@@ -159,14 +159,14 @@ public partial class MessageBus : Node
 	public void Dispatch(Message message)
 	{
 		if (this.DebugEnabled)
-			this.DebugLog($"[{nameof(MessageBus)}] Dispatching message: {message}");
+			this.LogDebug($"[{nameof(MessageBus)}] Dispatching message: {message}");
 		// this.CallDeferred(GodotObject.MethodName.EmitSignal, SignalName.MessagePublished, message);
 	}
 
 	public void DispatchCommand(Command command)
 	{
 		if (this.DebugEnabled)
-			this.DebugLog($"[{nameof(MessageBus)}] Dispatching command: {command}");
+			this.LogDebug($"[{nameof(MessageBus)}] Dispatching command: {command}");
 	// 	Callable.From(_DispatchCommand).CallDeferred();
 	// 	void _DispatchCommand()
 	// 	{

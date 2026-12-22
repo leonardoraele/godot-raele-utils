@@ -142,7 +142,7 @@ public partial class CallMethod : VariantSource
 	// 	}
 	// }
 
-	protected override IEnumerable<GodotPropertyInfo> _GetAdditionalParameters()
+	protected override IEnumerable<PropertyInfo> _GetAdditionalParameters()
 		=> (this.Target?.GetAdditionalParameters() ?? [])
 			.Concat(this.Method?.GetAdditionalParameters() ?? [])
 			.Concat(this.Arguments.SelectMany(arg => arg?.GetAdditionalParameters() ?? []));

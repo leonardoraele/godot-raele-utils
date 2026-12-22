@@ -28,16 +28,82 @@ public static class LoggingExtensions
 		// 		// $"\n\t[hint={detailsObj.ToString().ToJsonString()}]{message}[/hint]"
 		// 	])).CallDeferred();
 
-		public void DebugLog(
+		public void LogError(
 			string message,
-			Variant arg1 = default,
-			Variant arg2 = default,
-			Variant arg3 = default,
-			Variant arg4 = default,
-			Variant arg5 = default,
-			Variant arg6 = default,
-			Variant arg7 = default,
-			Variant arg8 = default,
+			object? arg1 = default,
+			object? arg2 = default,
+			object? arg3 = default,
+			object? arg4 = default,
+			object? arg5 = default,
+			object? arg6 = default,
+			object? arg7 = default,
+			object? arg8 = default,
+			[CallerArgumentExpression(nameof(arg1))] string? arg1Name = null,
+			[CallerArgumentExpression(nameof(arg2))] string? arg2Name = null,
+			[CallerArgumentExpression(nameof(arg3))] string? arg3Name = null,
+			[CallerArgumentExpression(nameof(arg4))] string? arg4Name = null,
+			[CallerArgumentExpression(nameof(arg5))] string? arg5Name = null,
+			[CallerArgumentExpression(nameof(arg6))] string? arg6Name = null,
+			[CallerArgumentExpression(nameof(arg7))] string? arg7Name = null,
+			[CallerArgumentExpression(nameof(arg8))] string? arg8Name = null
+		)
+			=> GD.PushError([
+				$"{self.GetType().Name}: {message}",
+				arg1Name == null ? "" : $"\n ├ {{ {arg1Name} }} = {GetIdentityString(arg1)}",
+				arg2Name == null ? "" : $"\n ├ {{ {arg2Name} }} = {GetIdentityString(arg2)}",
+				arg3Name == null ? "" : $"\n ├ {{ {arg3Name} }} = {GetIdentityString(arg3)}",
+				arg4Name == null ? "" : $"\n ├ {{ {arg4Name} }} = {GetIdentityString(arg4)}",
+				arg5Name == null ? "" : $"\n ├ {{ {arg5Name} }} = {GetIdentityString(arg5)}",
+				arg6Name == null ? "" : $"\n ├ {{ {arg6Name} }} = {GetIdentityString(arg6)}",
+				arg7Name == null ? "" : $"\n ├ {{ {arg7Name} }} = {GetIdentityString(arg7)}",
+				arg8Name == null ? "" : $"\n ├ {{ {arg8Name} }} = {GetIdentityString(arg8)}",
+				$"\n └ {GetFrameString()} {GetTimeString()} @ {GetIdentityString(self)}"
+				// $"\n\t[hint={detailsObj.ToString().ToJsonString()}]{message}[/hint]"
+			]);
+
+		public void LogWarn(
+			string message,
+			object? arg1 = default,
+			object? arg2 = default,
+			object? arg3 = default,
+			object? arg4 = default,
+			object? arg5 = default,
+			object? arg6 = default,
+			object? arg7 = default,
+			object? arg8 = default,
+			[CallerArgumentExpression(nameof(arg1))] string? arg1Name = null,
+			[CallerArgumentExpression(nameof(arg2))] string? arg2Name = null,
+			[CallerArgumentExpression(nameof(arg3))] string? arg3Name = null,
+			[CallerArgumentExpression(nameof(arg4))] string? arg4Name = null,
+			[CallerArgumentExpression(nameof(arg5))] string? arg5Name = null,
+			[CallerArgumentExpression(nameof(arg6))] string? arg6Name = null,
+			[CallerArgumentExpression(nameof(arg7))] string? arg7Name = null,
+			[CallerArgumentExpression(nameof(arg8))] string? arg8Name = null
+		)
+			=> GD.PushWarning([
+				$"{self.GetType().Name}: {message}",
+				arg1Name == null ? "" : $"\n ├ {{ {arg1Name} }} = {GetIdentityString(arg1)}",
+				arg2Name == null ? "" : $"\n ├ {{ {arg2Name} }} = {GetIdentityString(arg2)}",
+				arg3Name == null ? "" : $"\n ├ {{ {arg3Name} }} = {GetIdentityString(arg3)}",
+				arg4Name == null ? "" : $"\n ├ {{ {arg4Name} }} = {GetIdentityString(arg4)}",
+				arg5Name == null ? "" : $"\n ├ {{ {arg5Name} }} = {GetIdentityString(arg5)}",
+				arg6Name == null ? "" : $"\n ├ {{ {arg6Name} }} = {GetIdentityString(arg6)}",
+				arg7Name == null ? "" : $"\n ├ {{ {arg7Name} }} = {GetIdentityString(arg7)}",
+				arg8Name == null ? "" : $"\n ├ {{ {arg8Name} }} = {GetIdentityString(arg8)}",
+				$"\n └ {GetFrameString()} {GetTimeString()} @ {GetIdentityString(self)}"
+				// $"\n\t[hint={detailsObj.ToString().ToJsonString()}]{message}[/hint]"
+			]);
+
+		public void LogDebug(
+			string message,
+			object? arg1 = default,
+			object? arg2 = default,
+			object? arg3 = default,
+			object? arg4 = default,
+			object? arg5 = default,
+			object? arg6 = default,
+			object? arg7 = default,
+			object? arg8 = default,
 			[CallerArgumentExpression(nameof(arg1))] string? arg1Name = null,
 			[CallerArgumentExpression(nameof(arg2))] string? arg2Name = null,
 			[CallerArgumentExpression(nameof(arg3))] string? arg3Name = null,
@@ -50,7 +116,7 @@ public static class LoggingExtensions
 #if DEBUG
 			=> GD.PrintRich([
 				$"[bgcolor={GetNextColorCode()}]",
-				message,
+				$"{self.GetType().Name}: {message}",
 				$"[color=dim_gray]",
 				arg1Name == null ? "" : $"\n ├ {{ {arg1Name} }} = {GetIdentityString(arg1)}",
 				arg2Name == null ? "" : $"\n ├ {{ {arg2Name} }} = {GetIdentityString(arg2)}",
@@ -138,8 +204,9 @@ public static class LoggingExtensions
 		=> $"#{Engine.GetPhysicsFrames():N0}";
 	private static string GetTimeString()
 		=> DateTime.Now.ToString("HH:mm:ss.fff");
-	private static string GetIdentityString(object @object)
-		=> @object is Node node ? $"{@object.GetType().Name} [hint=\"{node.GetPath()}\"]\"{node.Name}\"[/hint]"
+	private static string GetIdentityString(object? @object)
+		=> @object == null ? "null"
+			: @object is Node node ? $"{@object.GetType().Name} [hint=\"{node.GetPath()}\"]\"{node.Name}\"[/hint]"
 			: @object is Resource res && !res.ResourceName.IsWhiteSpace()
 				? $"{@object.GetType().Name} [hint=\"{res.ResourcePath}\"]\"{res.ResourceName}\"[/hint]"
 			: $"{@object.GetType()} {{ {@object} }}";

@@ -101,7 +101,7 @@ public partial class Parameter : VariantSource
 	}
 
 	protected override Variant.Type _GetReturnType() => this.Type;
-	protected override IEnumerable<GodotPropertyInfo> _GetAdditionalParameters()
+	protected override IEnumerable<PropertyInfo> _GetAdditionalParameters()
 		=> [
 			new()
 			{

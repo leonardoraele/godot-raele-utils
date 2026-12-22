@@ -1,10 +1,11 @@
 using Godot;
+using Raele.GodotUtils.Extensions;
 
 namespace Raele.GodotUtils.Tweenimation;
 
 [Tool]
 [GlobalClass]
-public partial class DelayTweenimator : Node, ITweenimator
+public partial class DelayTweenimator : Tweenimator
 {
 	//==================================================================================================================
 	// STATICS & CONSTRUCTORS
@@ -110,8 +111,10 @@ public partial class DelayTweenimator : Node, ITweenimator
 	//==================================================================================================================
 	// METHODS
 	//==================================================================================================================
-	public void AddTweener(Tween tween)
+
+	public override Tween CreateTween(Node subject)
 	{
-		tween.TweenInterval(this.Delay);
+		return base.CreateTween(subject)
+			.AddDelay(this.Delay);
 	}
 }

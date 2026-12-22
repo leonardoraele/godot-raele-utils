@@ -27,7 +27,7 @@ public partial class ExpressionStrategy : TimingStrategy
 		set;
 	}
 	public override Godot.Collections.Array<Godot.Collections.Dictionary> _GetPropertyList()
-		=> new GodotPropertyInfo[]
+		=> new PropertyInfo[]
 		{
 			new()
 			{
@@ -39,7 +39,7 @@ public partial class ExpressionStrategy : TimingStrategy
 			{
 				Name = nameof(Param),
 				Type = Variant.Type.Nil,
-				Usage = [PropertyUsageFlags.Default, PropertyUsageFlags.NilIsVariant],
+				Usage = PropertyUsageFlags.Default | PropertyUsageFlags.NilIsVariant,
 			},
 			new()
 			{
@@ -48,7 +48,7 @@ public partial class ExpressionStrategy : TimingStrategy
 				Hint = PropertyHint.Expression,
 			},
 		}
-		.Select(GodotPropertyInfo.ToGodotDictionary)
+		.Select(PropertyInfo.ToGodotDictionary)
 		.ToGodotArrayT();
 	public override Variant _Get(StringName property)
 		=> property.ToString() switch

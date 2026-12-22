@@ -63,16 +63,16 @@ public abstract partial class VariantSource : Resource
 
 	public override Godot.Collections.Array<Godot.Collections.Dictionary> _GetPropertyList()
 		=> (base._GetPropertyList() ?? [])
-			.Select(GodotPropertyInfo.FromGodotDictionary)
+			.Select(PropertyInfo.FromGodotDictionary)
 			.Append(new() {
 				Name = nameof(VariantSource),
-				Usage = [PropertyUsageFlags.Category],
+				Usage = PropertyUsageFlags.Category,
 			})
 			.Concat(
 				this.GetAdditionalParameters()
 					.Select(property => property with { Name = ADDITIONAL_PARAMETERS_PREFIX + property.Name })
 			)
-			.Select(GodotPropertyInfo.ToGodotDictionary)
+			.Select(PropertyInfo.ToGodotDictionary)
 			.ToGodotArrayT();
 
 	public override Variant _Get(StringName property)
@@ -155,7 +155,7 @@ public abstract partial class VariantSource : Resource
 	///
 	/// Most VariantSource implementations will simply merge the parameters of their dependencies.
 	/// </summary>
-	protected abstract IEnumerable<GodotPropertyInfo> _GetAdditionalParameters();
+	protected abstract IEnumerable<PropertyInfo> _GetAdditionalParameters();
 	/// <summary>
 	/// Should return true if this source references a node within the scene. i.e. If any exported variable is a
 	/// NodePath.
@@ -171,7 +171,7 @@ public abstract partial class VariantSource : Resource
 		#region METHODS
 	//==================================================================================================================
 
-	public IEnumerable<GodotPropertyInfo> GetAdditionalParameters()
+	public IEnumerable<PropertyInfo> GetAdditionalParameters()
 	{
 		return this._GetAdditionalParameters()
 			.GroupBy(property => property.Name)
@@ -182,11 +182,9 @@ public abstract partial class VariantSource : Resource
 						$"Conflicting types for parameter \"{grouping.Key}\" in {nameof(VariantSource)} \"{this.ResourcePath}\". " +
 						$"Using type '{grouping.First().Type}'"
 					);
-				return grouping.First() is GodotPropertyInfo info ? info with
+				return grouping.First() is PropertyInfo info ? info with
 				{
-					Usage = grouping.SelectMany(property => property.Usage)
-						.Concat([PropertyUsageFlags.ScriptVariable])
-						.ToHashSet(),
+					Usage = grouping.Select(property => property.Usage).Aggregate((a, b) => a | b),
 				} : null!;
 			});
 	}
@@ -223,7 +221,7 @@ public abstract partial class VariantSource : Resource
 	{
 		return this._ReferencesSceneNode()
 			|| this.GetPropertyList()
-				.Select(GodotPropertyInfo.FromGodotDictionary)
+				.Select(PropertyInfo.FromGodotDictionary)
 				.Any(property =>
 					property.Type == Variant.Type.NodePath
 					// TODO Test if this is necessary:

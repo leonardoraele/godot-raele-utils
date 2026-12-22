@@ -70,7 +70,7 @@ public partial class ExpressionMapper : ValueMapper
 					property["usage"] = PropertyUsageFlags.ReadOnly.Union(PropertyUsageFlags.Editor).As<long>();
 				break;
 			case nameof(this.Variables):
-				GodotPropertyInfo.Set(
+				PropertyInfo.Set(
 					property,
 					type: Variant.Type.Dictionary,
 					hint: PropertyHint.DictionaryType,

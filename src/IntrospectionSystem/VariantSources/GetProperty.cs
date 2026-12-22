@@ -115,7 +115,7 @@ public partial class GetProperty : VariantSource
 
 	protected override Variant.Type _GetReturnType()
 		=> Variant.Type.Nil;
-	protected override IEnumerable<GodotPropertyInfo> _GetAdditionalParameters()
+	protected override IEnumerable<PropertyInfo> _GetAdditionalParameters()
 		=> (this.Target?.GetAdditionalParameters() ?? [])
 			.Concat(this.Property?.GetAdditionalParameters() ?? []);
 	protected override bool _ReferencesSceneNode()

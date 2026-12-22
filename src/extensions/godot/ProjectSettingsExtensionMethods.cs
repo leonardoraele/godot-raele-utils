@@ -16,7 +16,7 @@ public static class ProjectSettingsExtensionMethods
 			value = hasSetting ? ProjectSettings.GetSetting(setting).As<T>() : default;
 			return hasSetting;
 		}
-		public static void DefineSetting(GodotPropertyInfo property)
+		public static void DefineSetting(PropertyInfo property)
 		{
 			Variant defaultValue = property.HasDefaultValue
 				? property.DefaultValue
@@ -24,7 +24,7 @@ public static class ProjectSettingsExtensionMethods
 			if (!ProjectSettings.HasSetting(property.Name))
 				ProjectSettings.SetSetting(property.Name, defaultValue);
 			ProjectSettings.SetInitialValue(property.Name, defaultValue);
-			ProjectSettings.AddPropertyInfo(property.ToGodotDictionary());
+			ProjectSettings.AddPropertyInfo(PropertyInfo.ToGodotDictionary(property));
 		}
 	}
 }
