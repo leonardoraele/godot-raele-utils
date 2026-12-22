@@ -1,6 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
-using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using Godot;
@@ -54,15 +52,15 @@ public static class LoggingExtensions
 				$"[bgcolor={GetNextColorCode()}]",
 				message,
 				$"[color=dim_gray]",
-				arg1Name == null ? "" : $"\n ├ \"{arg1Name}\" = {GetIdentityString(arg1)}",
-				arg2Name == null ? "" : $"\n ├ \"{arg2Name}\" = {GetIdentityString(arg2)}",
-				arg3Name == null ? "" : $"\n ├ \"{arg3Name}\" = {GetIdentityString(arg3)}",
-				arg4Name == null ? "" : $"\n ├ \"{arg4Name}\" = {GetIdentityString(arg4)}",
-				arg5Name == null ? "" : $"\n ├ \"{arg5Name}\" = {GetIdentityString(arg5)}",
-				arg6Name == null ? "" : $"\n ├ \"{arg6Name}\" = {GetIdentityString(arg6)}",
-				arg7Name == null ? "" : $"\n ├ \"{arg7Name}\" = {GetIdentityString(arg7)}",
-				arg8Name == null ? "" : $"\n ├ \"{arg8Name}\" = {GetIdentityString(arg8)}",
-				$"\n └ {GetFrameString()} {GetTimeString()} @ {self.GetType().Name}: {GetIdentityString(self)}"
+				arg1Name == null ? "" : $"\n ├ {{ {arg1Name} }} = {GetIdentityString(arg1)}",
+				arg2Name == null ? "" : $"\n ├ {{ {arg2Name} }} = {GetIdentityString(arg2)}",
+				arg3Name == null ? "" : $"\n ├ {{ {arg3Name} }} = {GetIdentityString(arg3)}",
+				arg4Name == null ? "" : $"\n ├ {{ {arg4Name} }} = {GetIdentityString(arg4)}",
+				arg5Name == null ? "" : $"\n ├ {{ {arg5Name} }} = {GetIdentityString(arg5)}",
+				arg6Name == null ? "" : $"\n ├ {{ {arg6Name} }} = {GetIdentityString(arg6)}",
+				arg7Name == null ? "" : $"\n ├ {{ {arg7Name} }} = {GetIdentityString(arg7)}",
+				arg8Name == null ? "" : $"\n ├ {{ {arg8Name} }} = {GetIdentityString(arg8)}",
+				$"\n └ {GetFrameString()} {GetTimeString()} @ {GetIdentityString(self)}"
 				// $"\n\t[hint={detailsObj.ToString().ToJsonString()}]{message}[/hint]"
 			]);
 #else
@@ -141,7 +139,8 @@ public static class LoggingExtensions
 	private static string GetTimeString()
 		=> DateTime.Now.ToString("HH:mm:ss.fff");
 	private static string GetIdentityString(object @object)
-		=> @object is Node node ? $"\"{node.GetPath()}\""
-			: @object is Resource res ? $"\"{(!res.ResourceName.IsWhiteSpace() ? res.ResourceName : Path.GetFileName(res.ResourcePath))}\" {{{res.GetRid()}}}"
-			: $"{@object}";
+		=> @object is Node node ? $"{@object.GetType().Name} [hint=\"{node.GetPath()}\"]\"{node.Name}\"[/hint]"
+			: @object is Resource res && !res.ResourceName.IsWhiteSpace()
+				? $"{@object.GetType().Name} [hint=\"{res.ResourcePath}\"]\"{res.ResourceName}\"[/hint]"
+			: $"{@object.GetType()} {{ {@object} }}";
 }

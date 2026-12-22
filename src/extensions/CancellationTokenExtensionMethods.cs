@@ -4,7 +4,7 @@ using Godot;
 
 namespace Raele.GodotUtils.Extensions;
 
-public static class CancellationTokenExtensions
+public static class CancellationTokenExtensionMethods
 {
 	extension(CancellationToken)
 	{

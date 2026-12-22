@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 using Raele.GodotUtils.Extensions;
@@ -16,22 +17,22 @@ public partial class AsyncEvent : Event
 	// FIELDS
 	//==================================================================================================================
 
-	/// <summary>
-	/// Event handlers can use this token to register a callback to be notified when the emitter has stopped waiting for
-	/// the event.
-	///
-	/// Ideally, handlers should use this token to cancel any ongoing presentation work if the event has been cancelled.
-	/// However, this is not enforced, as we can't ensure the handlers will respect the token.
-	/// </summary>
-	public GodotCancellationToken CancellationToken
-	{
-		get => field ??= GodotCancellationToken.None;
-		init
-		{
-			field = value;
-			field.Register(() => this.Completed = Task.FromCanceled(field.BackingToken));
-		}
-	}
+	// /// <summary>
+	// /// Event handlers can use this token to register a callback to be notified when the emitter has stopped waiting for
+	// /// the event.
+	// ///
+	// /// Ideally, handlers should use this token to cancel any ongoing presentation work if the event has been cancelled.
+	// /// However, this is not enforced, as we can't ensure the handlers will respect the token.
+	// /// </summary>
+	// public CancellationToken CancellationToken
+	// {
+	// 	get;
+	// 	init
+	// 	{
+	// 		field = value;
+	// 		field.Register(() => this.Completed = Task.FromCanceled(field));
+	// 	}
+	// } = CancellationToken.None;
 
 	/// <summary>
 	/// The task that wraps the tasks registered by handlers. When this task ends, all registered tasks have completed.
@@ -70,30 +71,9 @@ public partial class AsyncEvent : Event
 		=> this.Completed = Task.WhenAll(this.Completed, task);
 
 	/// <summary>
-	/// Adds a sequential task that starts only after all previously registered tasks have completed. This is useful for
-	/// chaining multiple steps of presentation that must occur in sequence.
-	/// </summary>
-	public void AddSequential(Func<Task> task)
-		=> this.AddParallel(this.Completed.ContinueWith(_ => task()).Unwrap());
-
-	/// <summary>
-	/// Adds a tween as a late task representing a handler's presentation of this event. The tween starts only after
-	/// all previously registered tasks have completed, and the task completes when the tween finishes.
-	/// </summary>
-	public void AddTweenSequential(Tween tween)
-	{
-		tween.Stop();
-		this.AddSequential(() =>
-		{
-			tween.Play();
-			return tween.ToSignal(tween, Tween.SignalName.Finished).ToTask();
-		});
-	}
-
-	/// <summary>
 	/// Publishes the event and returns a task that completes when the handlers have completed.
 	/// </summary>
-	public async Task PublishAndWait(GodotCancellationToken? token = null)
+	public async Task PublishAndWait(CancellationToken? token = null)
 	{
 		this.Publish();
 		await this.WhenCompleted(token);
@@ -106,11 +86,11 @@ public partial class AsyncEvent : Event
 	/// If the passed token is triggered, the returned task is cancelled before the handlers have completed. This has no
 	/// effect on event handlers.
 	/// </summary>
-	public async Task WhenCompleted(GodotCancellationToken? token = null)
+	public async Task WhenCompleted(CancellationToken? token = null)
 	{
-		token ??= GodotCancellationToken.None;
+		token ??= CancellationToken.None;
 		Task localCompleted;
-		do await (localCompleted = this.Completed).WaitAsync(token.BackingToken);
+		do await (localCompleted = this.Completed).WaitAsync(token.Value);
 		while (localCompleted != this.Completed);
 	}
 }
