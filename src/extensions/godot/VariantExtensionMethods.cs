@@ -222,87 +222,73 @@ public static class VariantExtensionMethods
 			};
 	}
 
-	extension <[MustBeVariant] T>(T self)
+	extension (object self)
 	{
 		public bool IsVariantCompatible()
-			=> typeof(T) == typeof(bool)
-				|| typeof(T) == typeof(char)
-				|| typeof(T) == typeof(sbyte)
-				|| typeof(T) == typeof(short)
-				|| typeof(T) == typeof(int)
-				|| typeof(T) == typeof(long)
-				|| typeof(T) == typeof(byte)
-				|| typeof(T) == typeof(ushort)
-				|| typeof(T) == typeof(uint)
-				|| typeof(T) == typeof(ulong)
-				|| typeof(T) == typeof(float)
-				|| typeof(T) == typeof(double)
-				|| typeof(T) == typeof(Vector2)
-				|| typeof(T) == typeof(Vector2I)
-				|| typeof(T) == typeof(Rect2)
-				|| typeof(T) == typeof(Rect2I)
-				|| typeof(T) == typeof(Transform2D)
-				|| typeof(T) == typeof(Vector3)
-				|| typeof(T) == typeof(Vector3I)
-				|| typeof(T) == typeof(Basis)
-				|| typeof(T) == typeof(Quaternion)
-				|| typeof(T) == typeof(Transform3D)
-				|| typeof(T) == typeof(Projection)
-				|| typeof(T) == typeof(Vector4)
-				|| typeof(T) == typeof(Vector4I)
-				|| typeof(T) == typeof(Aabb)
-				|| typeof(T) == typeof(Color)
-				|| typeof(T) == typeof(Plane)
-				|| typeof(T) == typeof(Callable)
-				|| typeof(T) == typeof(Signal)
-				|| typeof(T) == typeof(string)
-				|| typeof(T) == typeof(byte[])
-				|| typeof(T) == typeof(int[])
-				|| typeof(T) == typeof(long[])
-				|| typeof(T) == typeof(float[])
-				|| typeof(T) == typeof(double[])
-				|| typeof(T) == typeof(string[])
-				|| typeof(T) == typeof(Vector2[])
-				|| typeof(T) == typeof(Vector3[])
-				|| typeof(T) == typeof(Vector4[])
-				|| typeof(T) == typeof(Color[])
-				|| typeof(T) == typeof(StringName[])
-				|| typeof(T) == typeof(NodePath[])
-				|| typeof(T) == typeof(Rid[])
-				|| typeof(T) == typeof(StringName)
-				|| typeof(T) == typeof(NodePath)
-				|| typeof(T) == typeof(Rid)
-				|| typeof(T) == typeof(Godot.Collections.Dictionary)
-				|| typeof(T) == typeof(Godot.Collections.Array)
-				|| typeof(T) == typeof(Variant)
-				|| typeof(GodotObject).IsAssignableFrom(typeof(T))
-				|| typeof(T).IsValueType
-					&& typeof(Enum).IsAssignableFrom(typeof(T))
-					&& Unsafe.SizeOf<T>() is 1 or 2 or 4 or 8;
-		public Variant ToVariant()
-		{
-			try
-			{
-				return Variant.From(self);
-			}
-			catch(Exception e)
-			{
-				GD.PushError(e);
-				return Variant.GetDefault(Variant.Typeof<T>());
-			}
-		}
-		public string ToJsonString(string indent = "", bool sortKeys = true, bool fullPrecision = false)
-		{
-			try
-			{
-				return Variant.From(self).ToJsonString(indent, sortKeys, fullPrecision);
-			}
-			catch(Exception e)
-			{
-				GD.PushError(e);
-				return e.ToString().ToJsonString();
-			}
-		}
+			=> self is bool
+				or char or byte or sbyte or short or ushort or int or uint or long or ulong
+				or float or double
+				or string
+				or byte[] or int[] or long[] or float[] or double[] or string[]
+				or Vector2
+				or Vector2I
+				or Rect2
+				or Rect2I
+				or Transform2D
+				or Vector3
+				or Vector3I
+				or Basis
+				or Quaternion
+				or Transform3D
+				or Projection
+				or Vector4
+				or Vector4I
+				or Aabb
+				or Color
+				or Plane
+				or Callable
+				or Signal
+				or Vector2[]
+				or Vector3[]
+				or Vector4[]
+				or Color[]
+				or StringName[]
+				or NodePath[]
+				or Rid[]
+				or StringName
+				or NodePath
+				or Rid
+				or Godot.Collections.Dictionary
+				or Godot.Collections.Array
+				or Variant
+				or GodotObject
+				or Enum;
+
+	// 	public Variant ToVariant()
+	// 	{
+	// 		try
+	// 		{
+	// 			return Variant.From(self);
+	// 		}
+	// 		catch(Exception e)
+	// 		{
+	// 			GD.PushError(e);
+	// 			return Variant.GetDefault(Variant.Typeof<T>());
+	// 		}
+	// 	}
+
+	// 	public string ToJsonString(string indent = "", bool sortKeys = true, bool fullPrecision = false)
+	// 	{
+	// 		try
+	// 		{
+	// 			return Variant.From(self).ToJsonString(indent, sortKeys, fullPrecision);
+	// 		}
+	// 		catch(Exception e)
+	// 		{
+	// 			GD.PushError(e);
+	// 			return e.ToString().ToJsonString();
+	// 		}
+	// 	}
 	}
 
 	extension (Variant.Type self)

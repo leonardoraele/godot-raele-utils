@@ -35,7 +35,7 @@ public abstract partial class Message : GodotObject
 	//=================================================================================================================
 
 	public override string ToString()
-		=> $"{this.GetType().Name} {Json.Stringify(this._GetDetails().ToGodotDictionary())}";
+		=> $"{this.GetType().Name} #{this.MessageId} @ {this.Timestamp:HH:mm:ss.fff} {Json.Stringify(this._GetDetails().ToGodotDictionary())}";
 	public void Publish()
 		=> this._Publish();
 }

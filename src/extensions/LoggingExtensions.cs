@@ -210,8 +210,10 @@ public static class LoggingExtensions
 		=> DateTime.Now.ToString("HH:mm:ss.fff");
 	private static string GetIdentityString(object? @object)
 		=> @object == null ? "null"
-			: @object is Node node ? $"{@object.GetType().Name} [hint=\"{node.GetPath()}\"]\"{node.Name}\"[/hint]"
+			: @object is System.Array sArray ? $"{@object.GetType()} [{string.Join(", ", sArray)}]"
+			: @object is Godot.Collections.Array gArray ? $"{@object.GetType()} [{string.Join(", ", gArray)}]"
+			: @object is Node node ? $"{@object.GetType()} [hint=\"{node.GetPath()}\"]\"{node.Name}\"[/hint]"
 			: @object is Resource res && !res.ResourceName.IsWhiteSpace()
-				? $"{@object.GetType().Name} [hint=\"{res.ResourcePath}\"]\"{res.ResourceName}\"[/hint]"
+				? $"{@object.GetType()} [hint=\"{res.ResourcePath}\"]\"{res.ResourceName}\"[/hint]"
 			: $"{@object.GetType()} {{ {@object} }}";
 }
