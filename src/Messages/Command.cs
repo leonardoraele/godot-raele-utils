@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using Godot;
 using Raele.GodotUtils.Extensions;
 
 namespace Raele.GodotUtils.Messages;
@@ -30,9 +28,11 @@ public abstract partial class Command : Message
 	#region VIRTUALS & OVERRIDES
 	//==================================================================================================================
 
-	protected override IEnumerable<KeyValuePair<Variant, Variant>> _GetDetails()
-		=> base._GetDetails()
-			.AppendIf(this.Cancelled, new KeyValuePair<Variant, Variant>(nameof(this.Cancelled), this.Cancelled));
+	protected override Godot.Collections.Dictionary _GetDetails()
+		=> base._GetDetails().MergeWith(new Godot.Collections.Dictionary()
+		{
+			[nameof(this.Cancelled)] = this.Cancelled
+		});
 
 	protected override void _Publish()
 		=> MessageBus.Singleton.DispatchCommand(this);

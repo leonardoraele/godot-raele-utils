@@ -10,8 +10,8 @@ public abstract partial class Event : Message
 	protected override void _Publish()
 		=> MessageBus.Singleton.PublishEvent(this);
 
-	public override string ToString()
-	{
-		return $"{base.ToString()} {{ {nameof(Name)} = \"{this.Name}\" }}";
-	}
+	// public override string ToString()
+	// {
+	// 	return $"{base.ToString()} {{ {nameof(Name)} = \"{this.Name}\" }}";
+	// }
 }

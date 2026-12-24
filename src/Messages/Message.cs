@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using Godot;
 using Raele.GodotUtils.Extensions;
 
@@ -25,8 +23,8 @@ public abstract partial class Message : GodotObject
 	// VIRTUALS
 	//=================================================================================================================
 
-	protected virtual IEnumerable<KeyValuePair<Variant, Variant>> _GetDetails()
-		=> this.GetMetaAsDictionary().Select(kv => new KeyValuePair<Variant, Variant>(kv.Key, kv.Value));
+	protected virtual Godot.Collections.Dictionary _GetDetails()
+		=> this.GetMetaAsDictionary().ToGodotDictionary();
 	protected virtual void _Publish()
 		=> MessageBus.Singleton.Dispatch(this);
 
@@ -35,7 +33,7 @@ public abstract partial class Message : GodotObject
 	//=================================================================================================================
 
 	public override string ToString()
-		=> $"{this.GetType().Name} #{this.MessageId} @ {this.Timestamp:HH:mm:ss.fff} {Json.Stringify(this._GetDetails().ToGodotDictionary())}";
+		=> $"{this.GetType().Name} #{this.MessageId} @ {this.Timestamp:HH:mm:ss.fff} {Json.Stringify(this._GetDetails())}";
 	public void Publish()
 		=> this._Publish();
 }
