@@ -96,18 +96,29 @@ public static class PrimitiveExtensionMethods
 
 	extension(float self)
 	{
-		public bool IsZeroApprox()
-			=> self.Abs() < Mathf.Epsilon;
-		public bool IsEqualApprox(float other)
-			=> (self - other).Abs() < Mathf.Epsilon;
+		public bool IsZeroApprox() => self.Abs() < Mathf.Epsilon;
+		public bool IsEqualApprox(float other) => (self - other).Abs() < Mathf.Epsilon;
+		public bool IsRoundedApprox() => (self - MathF.Round(self)).Abs() < Mathf.Epsilon;
+		public float Floor() => MathF.Floor(self);
+		public float Ceiling() => MathF.Ceiling(self);
+		public float Rounded(MidpointRounding mode = default) => MathF.Round(self, mode);
+		public float Truncated() => MathF.Truncate(self);
+		public float RoundedIfApprox() => self.IsRoundedApprox() ? MathF.Round(self) : self;
 	}
 
 	extension (double self)
 	{
-		public bool IsZeroApprox()
-			=> self.Abs() < Mathf.Epsilon;
-		public bool IsEqualApprox(double other)
-			=> (self - other).Abs() < Mathf.Epsilon;
+		public bool IsZeroApprox() => self.Abs() < Mathf.Epsilon;
+		public bool IsEqualApprox(double other) => (self - other).Abs() < Mathf.Epsilon;
+		public bool IsRoundedApprox() => (self - Math.Round(self)).Abs() < Mathf.Epsilon;
+		public double Floor() => Math.Floor(self);
+		public int FloorI() => (int) Math.Floor(self);
+		public double Ceiling() => Math.Ceiling(self);
+		public int CeilingI() => (int) Math.Ceiling(self);
+		public double Rounded(MidpointRounding mode = default) => Math.Round(self, mode);
+		public int RoundedI(MidpointRounding mode = default) => (int) Math.Round(self, mode);
+		public double Truncated() => Math.Truncate(self);
+		public double RoundedIfApprox() => self.IsRoundedApprox() ? Math.Round(self) : self;
 	}
 
 	extension(bool self)
