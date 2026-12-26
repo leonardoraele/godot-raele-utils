@@ -7,6 +7,57 @@ namespace Raele.GodotUtils.Extensions;
 
 public static class TaskExtensionMethods
 {
+	extension(Task)
+	{
+		public static async Task<(T1, T2)> WhenAll<T1, T2>((Task<T1>, Task<T2>) tasks)
+		{
+			return (await tasks.Item1, await tasks.Item2);
+		}
+
+		public static async Task<(T1, T2, T3)> WhenAll<T1, T2, T3>((Task<T1>, Task<T2>, Task<T3>) tasks)
+		{
+			return (await tasks.Item1, await tasks.Item2, await tasks.Item3);
+		}
+
+		public static async Task<(T1, T2, T3, T4)> WhenAll<T1, T2, T3, T4>(
+			(Task<T1>, Task<T2>, Task<T3>, Task<T4>) tasks
+		)
+		{
+			return (await tasks.Item1, await tasks.Item2, await tasks.Item3, await tasks.Item4);
+		}
+
+		public static async Task<(T1, T2, T3, T4, T5)> WhenAll<T1, T2, T3, T4, T5>(
+			(Task<T1>, Task<T2>, Task<T3>, Task<T4>, Task<T5>) tasks
+		)
+		{
+			return (await tasks.Item1, await tasks.Item2, await tasks.Item3, await tasks.Item4, await tasks.Item5);
+		}
+
+		public static async Task<(T1, T2, T3, T4, T5, T6)> WhenAll<T1, T2, T3, T4, T5, T6>(
+			(Task<T1>, Task<T2>, Task<T3>, Task<T4>, Task<T5>, Task<T6>) tasks
+		)
+		{
+			return (await tasks.Item1, await tasks.Item2, await tasks.Item3, await tasks.Item4,
+				await tasks.Item5, await tasks.Item6);
+		}
+
+		public static async Task<(T1, T2, T3, T4, T5, T6, T7)> WhenAll<T1, T2, T3, T4, T5, T6, T7>(
+			(Task<T1>, Task<T2>, Task<T3>, Task<T4>, Task<T5>, Task<T6>, Task<T7>) tasks
+		)
+		{
+			return (await tasks.Item1, await tasks.Item2, await tasks.Item3, await tasks.Item4,
+				await tasks.Item5, await tasks.Item6, await tasks.Item7);
+		}
+
+		public static async Task<(T1, T2, T3, T4, T5, T6, T7, T8)> WhenAll<T1, T2, T3, T4, T5, T6, T7, T8>(
+			(Task<T1>, Task<T2>, Task<T3>, Task<T4>, Task<T5>, Task<T6>, Task<T7>, Task<T8>) tasks
+		)
+		{
+			return (await tasks.Item1, await tasks.Item2, await tasks.Item3, await tasks.Item4,
+				await tasks.Item5, await tasks.Item6, await tasks.Item7, await tasks.Item8);
+		}
+	}
+
 	extension(Task self)
 	{
 		public async Task OnSucceeded(Action action)
