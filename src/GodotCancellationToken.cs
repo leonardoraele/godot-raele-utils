@@ -5,7 +5,7 @@ using Godot;
 
 namespace Raele.GodotUtils;
 
-public partial class GodotCancellationToken : GodotObject
+public partial class GodotCancellationToken : RefCounted
 {
 	public static GodotCancellationToken None => field ??= new() { BackingToken = CancellationToken.None };
 	public static GodotCancellationToken Cancelled => field ??= new() { BackingToken = new CancellationToken(true) };

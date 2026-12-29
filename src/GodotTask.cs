@@ -9,7 +9,7 @@ namespace Raele.GodotUtils;
 /// <summary>
 /// A wrapper around a Task that integrates with Godot's signal system.
 /// </summary>
-public partial class GodotTask : GodotObject, IAwaiter<Variant>, INotifyCompletion, IAwaitable<Variant>
+public partial class GodotTask : RefCounted, IAwaiter<Variant>, INotifyCompletion, IAwaitable<Variant>
 {
 	public readonly Task Task;
 

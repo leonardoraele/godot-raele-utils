@@ -3,7 +3,7 @@ using Godot;
 
 namespace Raele.GodotUtils;
 
-public partial class GodotCancellationController : GodotObject
+public partial class GodotCancellationController : RefCounted
 {
 	public CancellationTokenSource TokenSource { get; private set; } = new();
 	public GodotCancellationToken Token => field ??= new() { BackingToken = this.TokenSource.Token };

@@ -3,7 +3,7 @@ using Godot;
 
 namespace Raele.GodotUtils.StateMachine;
 
-public partial class StateMachine<T> : GodotObject where T : StateMachine<T>.IState
+public partial class StateMachine<T> : RefCounted where T : StateMachine<T>.IState
 {
 	// -----------------------------------------------------------------------------------------------------------------
 	// STATICS
@@ -15,7 +15,7 @@ public partial class StateMachine<T> : GodotObject where T : StateMachine<T>.ISt
 		public void ExitState(Transition transition);
 	}
 
-	public partial class Transition : GodotObject
+	public partial class Transition : RefCounted
 	{
 		public required StateMachine<T> StateMachine { get; init; }
 		public required T? EnterState { get; init; }

@@ -4,7 +4,7 @@ using Raele.GodotUtils.Extensions;
 
 namespace Raele.GodotUtils.Messages;
 
-public abstract partial class Message : GodotObject
+public abstract partial class Message : RefCounted
 {
 	//=================================================================================================================
 	// FIELDS
