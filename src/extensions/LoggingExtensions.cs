@@ -119,18 +119,21 @@ public static class LoggingExtensions
 		)
 #if DEBUG
 			=> GD.PrintRich([
+				// $" {GetNextEmoji()} ",
 				$"[bgcolor={GetNextColorCode()}]",
 				$"{self.GetType().Name}.{memberName}: {message}",
+				"[bgcolor=transparent]",
 				$"[color=dim_gray]",
-				arg1Name == null ? "" : $"\n ├ {{ {arg1Name} }} = {GetIdentityString(arg1)}",
-				arg2Name == null ? "" : $"\n ├ {{ {arg2Name} }} = {GetIdentityString(arg2)}",
-				arg3Name == null ? "" : $"\n ├ {{ {arg3Name} }} = {GetIdentityString(arg3)}",
-				arg4Name == null ? "" : $"\n ├ {{ {arg4Name} }} = {GetIdentityString(arg4)}",
-				arg5Name == null ? "" : $"\n ├ {{ {arg5Name} }} = {GetIdentityString(arg5)}",
-				arg6Name == null ? "" : $"\n ├ {{ {arg6Name} }} = {GetIdentityString(arg6)}",
-				arg7Name == null ? "" : $"\n ├ {{ {arg7Name} }} = {GetIdentityString(arg7)}",
-				arg8Name == null ? "" : $"\n ├ {{ {arg8Name} }} = {GetIdentityString(arg8)}",
-				$"\n └ {GetFrameString()} {GetTimeString()} @ {GetIdentityString(self)}",
+				arg1Name == null ? "" : $"\n ├ {{ {arg1Name} }}: {arg1?.GetType().Name ?? "<null>"} = {GetIdentityString(arg1)}",
+				arg2Name == null ? "" : $"\n ├ {{ {arg2Name} }}: {arg2?.GetType().Name ?? "<null>"} = {GetIdentityString(arg2)}",
+				arg3Name == null ? "" : $"\n ├ {{ {arg3Name} }}: {arg3?.GetType().Name ?? "<null>"} = {GetIdentityString(arg3)}",
+				arg4Name == null ? "" : $"\n ├ {{ {arg4Name} }}: {arg4?.GetType().Name ?? "<null>"} = {GetIdentityString(arg4)}",
+				arg5Name == null ? "" : $"\n ├ {{ {arg5Name} }}: {arg5?.GetType().Name ?? "<null>"} = {GetIdentityString(arg5)}",
+				arg6Name == null ? "" : $"\n ├ {{ {arg6Name} }}: {arg6?.GetType().Name ?? "<null>"} = {GetIdentityString(arg6)}",
+				arg7Name == null ? "" : $"\n ├ {{ {arg7Name} }}: {arg7?.GetType().Name ?? "<null>"} = {GetIdentityString(arg7)}",
+				arg8Name == null ? "" : $"\n ├ {{ {arg8Name} }}: {arg8?.GetType().Name ?? "<null>"} = {GetIdentityString(arg8)}",
+				$"\n ├ {{ this }}: {self.GetType().Name} = {GetIdentityString(self)}",
+				$"\n └ {GetFrameString()} {GetTimeString()}",
 				"\n"
 			]);
 #else
@@ -195,7 +198,22 @@ public static class LoggingExtensions
 		// 	])).CallDeferred();
 	}
 
-	private static readonly Color[] COLORS = Enumerable.Range(0, 8).Select(i => Color.FromHsv(i / 8f, 1f, .2f)).ToArray();
+	// private static readonly string[] EMOJI = new[]
+	// {
+	// 	"😀", "🥶", "💩", "😈", "💀", "🤡", "👹", "👻", "👾", "🤖", "❤️", "💥",
+	// 	"🐵", "🐶", "🐺", "🦊", "🐱", "🦁", "🐯", "🦄", "🐴", "🐗", "🫎", "🐮", "🐷", "🐭", "🐹", "🐰", "🐻", "🐻‍❄️", "🐨", "🐼", "🐔", "🐸", "🐲", "🐞", "🦠", "🌹", "🌼", "🌳", "🌴", "🌵", "🍁", "🍄",
+	// 	"🍇", "🍈", "🍉", "🍊", "🍋", "🍌", "🍍", "🥭", "🍎", "🍏",
+	// 	"🍐", "🍑", "🍒", "🍓", "🥝", "🥥", "🥑", "🍅", "🥔", "🥕", "🌽", "🌶️", "🫑", "🥒", "🥬", "🥦", "🧄", "🧅",
+	// 	"🍕", "🌭", "🥪", "🍔", "🍟", "🥗", "🍿", "🍩", "🍪", "🍫", "🍬", "🍭", "🍵", "🥤", "🍶", "🍺", "🍻", "🥂", "🍷", "🥃", "🍸", "🍹", "🧃", "🧉", "🧊",
+	// };
+	// private static int emojiIndex = 0;
+	// private static string GetNextEmoji() => EMOJI[emojiIndex = (emojiIndex + 1) % EMOJI.Length];
+
+	private const int COLOR_COUNT = 23;
+	private const int COLOR_STEP = 3;
+	private static readonly Color[] COLORS = Enumerable.Range(0, COLOR_COUNT)
+		.Select(i => Color.FromHsv(i * COLOR_STEP / (float) COLOR_COUNT, 1f, .2f))
+		.ToArray();
 	private static int colorIndex = 0;
 	private static string GetNextColorCode() => COLORS[colorIndex = (colorIndex + 3) % COLORS.Length].ToHtml();
 
@@ -210,11 +228,12 @@ public static class LoggingExtensions
 		=> DateTime.Now.ToString("HH:mm:ss.fff");
 	private static string GetIdentityString(object? @object)
 		=> @object == null ? "null"
+			: @object.GetType().IsPrimitive ? $"{@object}"
 			: @object is string str ? $"\"{str}\""
-			: @object is System.Array sArray ? $"{@object.GetType()} [{string.Join(", ", sArray)}]"
-			: @object is Godot.Collections.Array gArray ? $"{@object.GetType()} [{string.Join(", ", gArray)}]"
-			: @object is Node node ? $"{@object.GetType().Name} [hint=\"{node.GetPath()}\"]\"{node.Name}\"[/hint]"
-			: @object is Resource res && !res.ResourceName.IsWhiteSpace()
-				? $"{@object.GetType().Name} \"{res.ResourceName}\" @ \"{res.ResourcePath}\""
-			: $"{@object.GetType()} {{ {@object} }}";
+			: @object is Array sysarray ? $"<{@object.GetType().GenericTypeArguments.Select(type => type.Name).JoinIntoString(", ")}>[{string.Join(", ", sysarray)}]"
+			: @object is Godot.Collections.Array gdarray ? $"<{nameof(Variant)}>[{string.Join(", ", gdarray)}]"
+			: @object is Node node ? $"[hint=\"{node.GetPath()}\"]{node}[/hint]"
+			: @object is Resource res ? $"[hint=\"{res.ResourcePath}\"]{(!res.ResourceName.IsWhiteSpace() ? $"\"{res.ResourceName}\"" : res)}[/hint]"
+			: @object is Variant variant ? $"<{variant.VariantType}>({variant})"
+			: $"{@object}";
 }

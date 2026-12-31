@@ -43,10 +43,10 @@ public static class TweenExtensionMethods
 			return self;
 		}
 
-		public Tween AddCallbackTweener(
-			Action callback,
-			Variant from,
-			Variant to,
+		public Tween AddCallbackTweener<[MustBeVariant] T>(
+			Action<T> callback,
+			T to,
+			T? from = default,
 			TimeSpan? duration = null,
 			TimeSpan? delay = null,
 			Tween.EaseType? ease = null,
@@ -54,7 +54,12 @@ public static class TweenExtensionMethods
 		)
 		{
 			double durationSec = duration?.TotalSeconds ?? DEFAULT_TWEEN_DURATION_SEC;
-			MethodTweener tweener = self.TweenMethod(Callable.From(callback), from, to, durationSec);
+			MethodTweener tweener = self.TweenMethod(
+				Callable.From(callback),
+				from: Variant.From(from ?? default),
+				to: Variant.From(to),
+				duration: durationSec
+			);
 			if (delay.HasValue) tweener.SetDelay(delay.Value.TotalSeconds);
 			if (ease.HasValue) tweener.SetEase(ease.Value);
 			if (trans.HasValue) tweener.SetTrans(trans.Value);

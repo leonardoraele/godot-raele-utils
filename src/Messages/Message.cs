@@ -33,7 +33,7 @@ public abstract partial class Message : RefCounted
 	//=================================================================================================================
 
 	public override string ToString()
-		=> $"{this.GetType().Name} #{this.MessageId} @ {this.Timestamp:HH:mm:ss.fff} {Json.Stringify(this._GetDetails())}";
+		=> $"{this.GetType().Name} #{this.MessageId} {this.Timestamp:HH:mm:ss.fff} {Json.Stringify(this._GetDetails())}";
 	public void Publish()
 		=> this._Publish();
 }

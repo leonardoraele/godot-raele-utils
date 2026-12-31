@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
@@ -8,8 +9,12 @@ using Raele.GodotUtils.Messages;
 
 namespace Raele.GodotUtils;
 
-public class EventChannel<[MustBeVariant] EventType> : EventChannel<EventType>.IObserver where EventType : Event
+public class EventChannel<[MustBeVariant] EventType>(string? Name = null) : EventChannel<EventType>.IObserver where EventType : Event
 {
+	//==================================================================================================================
+	// STATICS & CONSTRUCTORS
+	//==================================================================================================================
+
 	//==================================================================================================================
 	// FIELDS
 	//==================================================================================================================
@@ -58,7 +63,7 @@ public class EventChannel<[MustBeVariant] EventType> : EventChannel<EventType>.I
 
 	public void Publish(EventType @event)
 	{
-		this.LogDebug("Event published.", @event);
+		this.LogDebug(Name ?? @event.Name, @event);
 		foreach (Action<EventType> listener in this.Listeners)
 		{
 			try
@@ -71,9 +76,17 @@ public class EventChannel<[MustBeVariant] EventType> : EventChannel<EventType>.I
 			}
 		}
 	}
+
+	public override string ToString()
+	{
+		string name = Name != null ? $"\"{Name}\"" : "unnamed";
+		string eventType = this.GetType().GenericTypeArguments.First().Name;
+		return $"{nameof(EventChannel<>)}<{eventType}>({name})";
+	}
 }
 
-public class AsyncEventChannel<[MustBeVariant] EventType> : EventChannel<EventType> where EventType : AsyncEvent
+public class AsyncEventChannel<[MustBeVariant] EventType>(string? Name = null) : EventChannel<EventType>(Name)
+	where EventType : AsyncEvent
 {
 	public Task PublishAndWait(EventType @event)
 	{
