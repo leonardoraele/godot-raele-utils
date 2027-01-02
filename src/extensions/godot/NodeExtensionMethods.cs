@@ -57,15 +57,6 @@ public static class ExtensionMethods
 			}
 		}
 
-		public void RemoveAndQueueChildrenFree()
-		{
-			foreach (Node child in self.GetChildren())
-			{
-				self.RemoveChild(child);
-				child.QueueFree();
-			}
-		}
-
 		public void QueueChildrenFree()
 		{
 			foreach (Node child in self.GetChildren())
@@ -78,12 +69,12 @@ public static class ExtensionMethods
 				self.AddChild(child);
 		}
 
-		public void RemoveSelfFromParent()
+		public void RemoveFromParent()
 		{
 			self.GetParent()?.RemoveChild(self);
 		}
 
-		public void RemoveSelfFromParentAndQueueFree()
+		public void RemoveFromParentAndQueueFree()
 		{
 			self.GetParent()?.RemoveChild(self);
 			self.QueueFree();
